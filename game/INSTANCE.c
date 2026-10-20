@@ -299,7 +299,7 @@ void INSTANCE_LevInitAll(struct InstDef *levInstDef, int numInst)
 				if (meta->LInB != NULL)
 				{
 					// call funcLevInstDefBirth, make thread for this instance
-					meta->LInB(inst);
+					FN32(meta->LInB)(inst);
 				}
 			}
 		}
@@ -391,7 +391,7 @@ void INSTANCE_LevDelayedLInBs(struct InstDef *instDef, int numInstances)
 
 		if ((meta != NULL) && (meta->LInB != NULL))
 		{
-			meta->LInB(instDef->ptrInstance);
+			FN32(meta->LInB)(instDef->ptrInstance);
 		}
 
 		instDef++;

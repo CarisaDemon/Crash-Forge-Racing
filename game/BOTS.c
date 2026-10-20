@@ -1000,7 +1000,7 @@ void BOTS_LevInstColl(struct Thread *botThread)
 	struct MetaDataMODEL *mdm = COLL_LevModelMeta(instDef->modelID);
 	if ((mdm != NULL) && (mdm->LInC != NULL))
 	{
-		mdm->LInC(inst, botThread, sps);
+		FN32(mdm->LInC)(inst, botThread, sps);
 	}
 }
 

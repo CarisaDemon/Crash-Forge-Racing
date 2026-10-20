@@ -925,7 +925,7 @@ void RECTMENU_DrawSelf(struct RectMenu *menu, int posX, s16 posY, s16 menuWidth)
 		menu->funcState = RECTMENU_FUNC_STATE_DRAW;
 		if (menu->funcPtr != NULL)
 		{
-			menu->funcPtr(menu);
+			FN32(menu->funcPtr)(menu);
 		}
 	}
 	posX_prev = 2;
@@ -1390,7 +1390,7 @@ int RECTMENU_ProcessInput(struct RectMenu *m)
 				if (m->funcPtr != 0)
 				{
 					RECTMENU_ClearInput();
-					m->funcPtr(m);
+					FN32(m->funcPtr)(m);
 				}
 
 				// Save row
@@ -1421,7 +1421,7 @@ int RECTMENU_ProcessInput(struct RectMenu *m)
 				if (m->funcPtr != 0)
 				{
 					RECTMENU_ClearInput();
-					m->funcPtr(m);
+					FN32(m->funcPtr)(m);
 				}
 			}
 			else if ((m->state & MUTE_SOUND_OF_MOVING_CURSOR) == 0)
@@ -1505,7 +1505,7 @@ void RECTMENU_ProcessState()
 	if ((state & (EXECUTE_FUNCPTR | DISABLE_INPUT_ALLOW_FUNCPTRS)) != 0)
 	{
 		currMenu->funcState = RECTMENU_FUNC_STATE_UPDATE;
-		currMenu->funcPtr(currMenu);
+		FN32(currMenu->funcPtr)(currMenu);
 
 		// check if funcPtr changed "state"
 		state = currMenu->state;
