@@ -641,7 +641,7 @@ struct OverlayDATA_232
 	// 800b4f9c -- array of pointers:
 	//		800b4ed4 800b4efc 800b4f24
 	//		800b4f4c 800b4f7c
-	struct HubItem *hubItemsXY_ptrArray[5];
+	struct HubItem * P32 hubItemsXY_ptrArray[5];
 
 	// 800b4fb0
 	SVec2 hubArrowInnerOffset[3];
@@ -786,7 +786,7 @@ struct OverlayDATA_232
 	s16 padding_maskWarppadBoolInterrupt;
 
 	// 800b5578
-	struct PauseObject *ptrPauseObject;
+	struct PauseObject * P32 ptrPauseObject;
 
 	struct PauseObject pauseObject; // 800b557c
 

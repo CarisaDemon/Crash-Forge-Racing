@@ -556,7 +556,7 @@ struct Song
 struct SongSet
 {
 	int numSeqs;
-	u8 *ptrSongSetBits;
+	u8 * P32 ptrSongSetBits;
 };
 
 struct SampleBlockHeader

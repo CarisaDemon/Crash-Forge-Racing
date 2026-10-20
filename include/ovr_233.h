@@ -135,7 +135,7 @@ union CsOpcodeArg
 {
 	int i;
 	u32 u;
-	char *ptr;
+	char * P32 ptr;
 };
 
 union CsOpcodeMeta
@@ -416,7 +416,7 @@ struct BossCutsceneData
 	int modelIndex_unused;
 
 	// 0x10
-	char *opcode;
+	char * P32 opcode;
 
 	// 0x14
 	SVec3 camPos;
@@ -694,7 +694,7 @@ extern struct OverlayDATA_233 D233;
 	CTR_STATIC_ASSERT(OFFSETOF(struct OverlayRDATA_233, ELEMENT) == (OFFSET)); \
 	CTR_STATIC_ASSERT(sizeof(((struct OverlayRDATA_233 *)0)->ELEMENT) == (SIZE))
 
-CTR_STATIC_ASSERT(sizeof(void *) == 4);
+CTR_STATIC_ASSERT(sizeof(void * P32) == 4);
 OVR233_LAYOUT_ASSERT(s_spawn, 0x4, 0x8);
 OVR233_LAYOUT_ASSERT(s_g_dancer, 0xc, 0x10);
 OVR233_LAYOUT_ASSERT(s_podium, 0x2ac, 0x8);
