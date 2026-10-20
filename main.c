@@ -166,6 +166,19 @@ static int NativeArg_IsVersion(const char *arg)
 
 int main(int argc, char *argv[])
 {
+#if defined(CTR_WIN64)
+	{
+		// P32 pointers keep only 32 bits: refuse to run if code, stack or heap ended up above 2 GB.
+		void *probe = malloc(64u << 20);
+		const uintptr_t limit = 0x80000000u;
+		if (((uintptr_t)&probe >= limit) || ((uintptr_t)probe >= limit) || ((uintptr_t)(void *)&main >= limit))
+		{
+			fprintf(stderr, "CTR Native Win64: memory above 2 GB (exe must be built without LARGEADDRESSAWARE)\n");
+			return 3;
+		}
+		free(probe);
+	}
+#endif
 #if defined(CTR_NATIVE)
 	NativeSession_ConfigureFromArgs(argc, argv);
 #endif

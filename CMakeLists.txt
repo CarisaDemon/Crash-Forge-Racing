@@ -33,6 +33,9 @@ if(CTR_WIN64)
     if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
         message(FATAL_ERROR "CTR_WIN64 needs a 64-bit compiler (MSYS2 UCRT64)")
     endif()
+    if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+        message(FATAL_ERROR "CTR_WIN64 needs clang (P32 = __ptr32 needs -fms-extensions): use C:/msys64/ucrt64/bin/clang.exe")
+    endif()
 elseif(NOT CMAKE_C_COMPILER_TARGET MATCHES "i.86" AND NOT CMAKE_SYSTEM_PROCESSOR MATCHES "i.86")
     set(CMAKE_C_FLAGS "-m32 ${CMAKE_C_FLAGS}")
     set(CMAKE_EXE_LINKER_FLAGS "-m32 ${CMAKE_EXE_LINKER_FLAGS}")
@@ -108,7 +111,15 @@ add_subdirectory(externals/SDL)
 # CTR Native
 add_executable(ctr_native main.c)
 if(CTR_WIN64)
+    # P32 pointers (4 bytes) inside PS1-layout structs need every address below 2 GB:
+    # low fixed image base, no high-entropy ASLR, and no LARGEADDRESSAWARE (cleared after linking).
     target_compile_definitions(ctr_native PRIVATE CTR_WIN64)
+    target_compile_options(ctr_native PRIVATE -fms-extensions)
+    target_link_options(ctr_native PRIVATE -Wl,--image-base=0x10000000 -Wl,--disable-high-entropy-va -Wl,--disable-dynamicbase)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_custom_command(TARGET ctr_native POST_BUILD
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/pe_clear_laa.py $<TARGET_FILE:ctr_native>
+        VERBATIM)
 endif()
 target_include_directories(ctr_native PRIVATE ${CMAKE_SOURCE_DIR}/include)
 target_compile_definitions(ctr_native PRIVATE
