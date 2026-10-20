@@ -79,7 +79,7 @@ static int s_nctMenuCount=18;
 static void NCT_MenuInitRows(void)
 {
     int index;
-    NativeCustomTracks_Scan();
+    NativeCustomTracks_EnsureScanned();
     s_nctMenuCount = MM_TRACK_SELECT_ARCADE_TRACK_COUNT +
                      NativeCustomTracks_Count();
     memcpy(s_nctMenuRows,D230.arcadeTracks,sizeof(D230.arcadeTracks));

@@ -7,8 +7,14 @@
 #define NATIVE_CUSTOM_TRACK_MUSIC_OGG 1
 #define NATIVE_CUSTOM_TRACK_MUSIC_CSEQ 2
 void NativeCustomTracks_Scan(void);
+/* Cached unless refreshed intentionally; no LEV/VRM disk reads in menus. */
+void NativeCustomTracks_EnsureScanned(void);
 int NativeCustomTracks_Count(void);
 const char *NativeCustomTracks_Name(int index);
+/* Stable ID (web id when present, folder slug for legacy packs). */
+const char *NativeCustomTracks_IdAt(int index);
+int NativeCustomTracks_FindId(const char *id);
+int NativeCustomTracks_SelectedIndex(void);
 int NativeCustomTracks_Select(int index);
 void NativeCustomTracks_ClearSelection(void);
 int NativeCustomTracks_IsSelected(void);

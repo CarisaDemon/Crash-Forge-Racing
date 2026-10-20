@@ -655,6 +655,9 @@ enum
 	HELD_ITEM_MISSILE_3X = 0xb,
 	HELD_ITEM_INVISIBILITY = 0xc,
 	HELD_ITEM_SUPER_ENGINE = 0xd,
+#if defined(CTR_NATIVE)
+	HELD_ITEM_CNK_TORNADO = 0xe,
+#endif
 	HELD_ITEM_NONE = 0xf,
 	HELD_ITEM_ROULETTE = 0x10,
 };
@@ -737,7 +740,14 @@ struct Turbo
 	// Cooldown for when fire is visible
 	// Set to 96 (which makes fire invisible for 0.1 seconds, 96 / 1000 = 96ms = 0.1s) when obtaining turbo from certain sources, namely those from
 	// power-sliding (used to make fire pop with each power-slide)
-	s16 fireVisibilityCooldown;
+    s16 fireVisibilityCooldown;
+#if defined(CTR_NATIVE)
+    /* PC-only extra turbo flames, independent of retail's two instances.
+     * Allocated when this turbo thread is born and released on destruction.
+     * Keep the exact retail Turbo layout in non-native builds. */
+    struct Instance **nativeExtraExhaust;
+    int nativeExtraExhaustCount;
+#endif
 };
 
 struct BotPhysics

@@ -2,7 +2,19 @@
 #if defined(CTR_NATIVE)
 #include <platform/native_input.h>
 #include <platform/native_input_glyphs.h>
+#include <NativeHangout.h>
 #endif
+
+static char *RECTMENU_GetRowString(u16 stringIndex)
+{
+#if defined(CTR_NATIVE)
+	if ((stringIndex & 0x7fff) == NATIVE_HANGOUT_MENU_DISCONNECT_STRING)
+		return (char *)"DISCONNECT PLAYER 1";
+	if ((stringIndex & 0x7fff) == NATIVE_HANGOUT_MENU_CUSTOMIZATION_STRING)
+		return (char *)"CUSTOMIZATION";
+#endif
+	return sdata->lngStrings[stringIndex & 0x7fff];
+}
 
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x80044ef8-0x80044f90.
@@ -829,7 +841,7 @@ void RECTMENU_GetWidth(struct RectMenu *m, s16 *width, b32 boolCheckSubmenu)
 	for (row = m->rows; row->stringIndex != -1; row++)
 	{
 		// width of string in each row
-		lineWidth = DecalFont_GetLineWidth(sdata->lngStrings[row->stringIndex & 0x7fff], fontType);
+		lineWidth = DecalFont_GetLineWidth(RECTMENU_GetRowString(row->stringIndex), fontType);
 
 		// set new width if new max is found
 		if (*width < (lineWidth + 1))
@@ -1061,13 +1073,13 @@ LAB_80045e94:
 						{
 							textFlags |= 0x8000;
 						}
-						titleString = sdata->lngStrings[uVar5 & 0x7fff];
+						titleString = RECTMENU_GetRowString(uVar5);
 						index = local_2c;
 					}
 					else
 					{
 						textFlags |= 0x8000;
-						titleString = sdata->lngStrings[uVar5 & 0x7fff];
+						titleString = RECTMENU_GetRowString(uVar5);
 						sVar4 = (s16)(posX + menu->posX_prev + local_30);
 						index = posX_prev;
 					}

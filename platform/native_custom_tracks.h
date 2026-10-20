@@ -2,11 +2,15 @@
 #define CFR_NATIVE_CUSTOM_TRACKS_H
 
 /* Native LEV/VRM community tracks. Retail level IDs remain unchanged. */
-#define NATIVE_CUSTOM_TRACK_LIMIT 16
+/* At least 18 LRG2Pancho circuits plus community tracks. The 64-slot
+ * catalog remains well below the music selection cap (100+64 <=192). */
+#define NATIVE_CUSTOM_TRACK_LIMIT 64
 #define NATIVE_CUSTOM_TRACK_MUSIC_NONE 0
 #define NATIVE_CUSTOM_TRACK_MUSIC_OGG 1
 #define NATIVE_CUSTOM_TRACK_MUSIC_CSEQ 2
 void NativeCustomTracks_Scan(void);
+/* Read full LEV/VRM only once at boot. Explicit refresh uses Scan(). */
+void NativeCustomTracks_EnsureScanned(void);
 int NativeCustomTracks_Count(void);
 const char *NativeCustomTracks_Name(int index);
 int NativeCustomTracks_Select(int index);

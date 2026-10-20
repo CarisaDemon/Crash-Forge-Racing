@@ -1,4 +1,8 @@
 #include <common.h>
+#if defined(CTR_NATIVE)
+#include <RacerLoadout.h>
+#include <VehiclePartRegistry.h>
+#endif
 
 enum
 {
@@ -391,6 +395,18 @@ void VehGroundShadow_Main(void)
 
 		if (driver != NULL)
 		{
+#if defined(CTR_NATIVE)
+			if (VehiclePartRegistry_HidesWheels(
+					RacerLoadout_GetEffectiveKart((int)driver->driverID)))
+			{
+				/* Keep this entry occupied but culled. NULL is the loop's
+				 * end sentinel, so using NULL here would hide every
+				 * following kart's shadow too. */
+				entry->driver = driver;
+				entry->state = VEH_GROUND_SHADOW_STATE_CULLED;
+				continue;
+			}
+#endif
 			VehGroundShadow_BuildEntry(entry, driver, numPlayers);
 		}
 		else

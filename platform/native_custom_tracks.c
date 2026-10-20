@@ -1,6 +1,7 @@
 /* Crash Forge native LEV/VRM track discovery.
    This module does not modify original tracks or the rendering pipeline. */
 #include <platform/native_custom_tracks.h>
+#include <NativeSession.h>
 #include <platform/native_assets.h>
 #include <SDL3/SDL.h>
 #include <stdio.h>
@@ -16,6 +17,7 @@
 struct NCT_Record
 {
     char slug[64];
+    char id[80];
     char name[80];
     char lev[NCT_PATH_MAX];
     char vrm[NCT_PATH_MAX];
@@ -24,10 +26,12 @@ struct NCT_Record
     char finalMusic[192];
     int musicKind;
     int musicSamples;
+    int sortOrder; /* optional 0..999; -1 uses existing name sort */
 };
 static struct NCT_Record s_nctRecords[NATIVE_CUSTOM_TRACK_LIMIT];
 static int s_nctCount;
 static int s_nctSelected = -1;
+static int s_nctScanned;
 
 static char *NCT_Trim(char *p)
 {
@@ -208,6 +212,7 @@ static void NCT_Add(const char *prefix, const char *slug, int legacy)
     memset(&newTrack,0,sizeof(newTrack));
     snprintf(newTrack.slug,sizeof(newTrack.slug),"%s",slug);
     snprintf(newTrack.name,sizeof(newTrack.name),"%s",slug);
+    newTrack.sortOrder=-1;
     while(fgets(line,sizeof(line),f))
     {
         char *str=NCT_Trim(line);
@@ -236,6 +241,13 @@ static void NCT_Add(const char *prefix, const char *slug, int legacy)
                     formatOK=!SDL_strcasecmp(val,"native_lev_vrm");
                 if(!SDL_strcasecmp(key,"name")&&*val)
                     snprintf(newTrack.name,sizeof(newTrack.name),"%s",val);
+                if(!SDL_strcasecmp(key,"sort_order"))
+                {
+                    char *end=NULL;
+                    long n=strtol(val,&end,10);
+                    if(end!=val && !*end && n>=0 && n<=999)
+                        newTrack.sortOrder=(int)n;
+                }
                 if(!SDL_strcasecmp(key,"lev"))
                     snprintf(levFile,sizeof(levFile),"%s",val);
                 if(!SDL_strcasecmp(key,"vrm"))
@@ -278,6 +290,8 @@ static void NCT_Add(const char *prefix, const char *slug, int legacy)
     if(legacy && declaredMeta &&
        (!NCT_SafeSlug(declaredID)||SDL_strcasecmp(declaredType,"Track")))
         return;
+    snprintf(newTrack.id,sizeof(newTrack.id),"%s",
+             declaredMeta ? declaredID : slug);
     if(snprintf(newTrack.lev,sizeof(newTrack.lev),"mods/%s%s/%s",
                 prefix,slug,levFile)>=(int)sizeof(newTrack.lev)||
        snprintf(newTrack.vrm,sizeof(newTrack.vrm),"mods/%s%s/%s",
@@ -381,7 +395,17 @@ static int NCT_Compare(const void *a,const void *b)
 {
     const struct NCT_Record *left=(const struct NCT_Record *)a;
     const struct NCT_Record *right=(const struct NCT_Record *)b;
-    return SDL_strcasecmp(left->name,right->name);
+    /* Explicit order only for author packs that provide it. Keep
+     * independent mods alphabetical and avoid filesystem scan-order
+     * nondeterminism across Windows installations. */
+    if(left->sortOrder>=0 && right->sortOrder<0)return -1;
+    if(left->sortOrder<0 && right->sortOrder>=0)return 1;
+    if(left->sortOrder>=0 && right->sortOrder>=0 &&
+       left->sortOrder!=right->sortOrder)
+        return left->sortOrder<right->sortOrder?-1:1;
+    const int byName=SDL_strcasecmp(left->name,right->name);
+    if(byName)return byName;
+    return SDL_strcasecmp(left->slug,right->slug);
 }
 
 void NativeCustomTracks_ClearSelection(void){s_nctSelected=-1;}
@@ -393,16 +417,43 @@ void NativeCustomTracks_Scan(void)
 {
     s_nctCount=0;
     s_nctSelected=-1;
+    if (NativeSession_NoModsActive())
+    {
+        s_nctScanned = 1;
+        SDL_Log("[CFR CLEAN] custom tracks disabled for this session");
+        return;
+    }
     NCT_ScanDir("",0);
     NCT_ScanDir("tracks/",1);
     qsort(s_nctRecords,(size_t)s_nctCount,sizeof(s_nctRecords[0]),NCT_Compare);
+    s_nctScanned = 1;
     SDL_Log("[CustomTracks] %d valid native LEV/VRM track(s) found",s_nctCount);
+}
+/* Avoid synchronous multi-megabyte LEV/VRM reads on menu transitions.
+ * Calling Scan() explicitly continues to support installed mods refresh. */
+void NativeCustomTracks_EnsureScanned(void)
+{
+    if (!s_nctScanned)
+        NativeCustomTracks_Scan();
 }
 int NativeCustomTracks_Count(void){return s_nctCount;}
 const char *NativeCustomTracks_Name(int index)
 {
     return index>=0&&index<s_nctCount ? s_nctRecords[index].name : NULL;
 }
+const char *NativeCustomTracks_IdAt(int index)
+{
+    return index>=0 && index<s_nctCount ? s_nctRecords[index].id : NULL;
+}
+int NativeCustomTracks_FindId(const char *id)
+{
+    if(!id || !*id)return -1;
+    for(int i=0;i<s_nctCount;i++)
+        if(!SDL_strcasecmp(id,s_nctRecords[i].id) ||
+           !SDL_strcasecmp(id,s_nctRecords[i].slug)) return i;
+    return -1;
+}
+int NativeCustomTracks_SelectedIndex(void){return NativeCustomTracks_IsSelected()?s_nctSelected:-1;}
 int NativeCustomTracks_Select(int index)
 {
     if(index<0||index>=s_nctCount){s_nctSelected=-1;return 0;}

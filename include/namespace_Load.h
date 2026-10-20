@@ -1,6 +1,13 @@
 #ifndef CTR_NATIVE_NAMESPACE_LOAD_H
 #define CTR_NATIVE_NAMESPACE_LOAD_H
 
+#if defined(CTR_NATIVE)
+/* The fourth human's ULTRA HI model lives alongside its retail MPK,
+ * without changing the fixed three-element PS1 driverModelExtras ABI. */
+struct Model *LOAD_NativeUltraFourthModel(void);
+struct Model *LOAD_NativeUltra2PAiModel(int index);
+#endif
+
 enum BigIndex
 {
 	// 1p, 2p, 4p, relic
