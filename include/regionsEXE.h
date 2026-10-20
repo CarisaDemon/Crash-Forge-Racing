@@ -90,8 +90,8 @@ CTR_STATIC_ASSERT(sizeof(struct SoundFadeInput) == 0x10);
 
 typedef union DriverModelExtraSlot
 {
-	void *fileBase;
-	struct Model *model;
+	void * P32 fileBase;
+	struct Model * P32 model;
 } DriverModelExtraSlot;
 
 CTR_STATIC_ASSERT(sizeof(DriverModelExtraSlot) == sizeof(void *));
@@ -131,7 +131,7 @@ struct Scrub
 	// see FUN_80020c58
 
 	// 0x0
-	char *name;
+	char * P32 name;
 
 	// 0x4
 	ScrubFlags flags;
@@ -149,7 +149,7 @@ struct Scrub
 struct Terrain
 {
 	// 0
-	char *name;
+	char * P32 name;
 
 	// 4
 	TerrainFlags flags;
@@ -171,10 +171,10 @@ struct Terrain
 	int turnLeanScale;
 
 	// 0x18
-	struct ParticleEmitter *em_OddFrame;
+	struct ParticleEmitter * P32 em_OddFrame;
 
 	// 0x1C
-	struct ParticleEmitter *em_EvenFrame;
+	struct ParticleEmitter * P32 em_EvenFrame;
 
 	// 0x20
 	// Scales local-X/Z ground friction; 0x100 is neutral.
@@ -233,7 +233,7 @@ struct MetaDataLEV
 	// 0x4
 	// debug name of level
 	// "hub1", "hub2", etc
-	char *name_Debug;
+	char * P32 name_Debug;
 
 	// 0x8
 	// lng index of level,
@@ -272,17 +272,17 @@ struct MetaDataLEV
 struct MetaDataMODEL
 {
 	// debug
-	char *name;
+	char * P32 name;
 
 	// Level Instance Birth
 	// callback after converting
 	// Lev InstDef to Lev Instance
-	void (*LInB)(struct Instance *inst);
+	void (* P32 LInB)(struct Instance *inst);
 
 	// Level Instance Collision
 	// callback after detecting
 	// Lev BSP hitbox collision
-	int (*LInC)(struct Instance *i, struct Thread *t, struct ScratchpadStruct *sps);
+	int (* P32 LInC)(struct Instance *i, struct Thread *t, struct ScratchpadStruct *sps);
 };
 
 enum BossWeaponMetaThrowFlag
@@ -1495,7 +1495,7 @@ struct Data
 	// Might only be 7, but 8th
 	// is always zero, and the
 	// 4 bytes of 8th slot is never used
-	char *xaLanguagePtrs[8];
+	char * P32 xaLanguagePtrs[8];
 
 	// 80081070
 	struct AudioMeta audioMeta[3];
@@ -1520,12 +1520,12 @@ struct Data
 	// 80080b84 -- JpnTrial
 	// 80082054 -- EurRetail
 	// 80084e94 -- JpnRetail
-	void *ptrRenderedQuadblockDestination_forEachPlayer[4];
+	void * P32 ptrRenderedQuadblockDestination_forEachPlayer[4];
 
 	// the quadblock destination is in the 80096404 region
 
 	// 80081B30
-	void *ptrRenderedQuadblockDestination_again[4];
+	void * P32 ptrRenderedQuadblockDestination_again[4];
 
 	// 8007FD00 -- SepReview
 	// 80081B40 -- UsaRetail
@@ -1540,7 +1540,7 @@ struct Data
 	// 80080dd4 -- JpnTrial		0x23
 	// 800822a4 -- EurRetail	0x23
 	// 800850e4 -- JpnRetail	0x23
-	u32 *ptrColor[NUM_COLORS];
+	u32 * P32 ptrColor[NUM_COLORS];
 
 // 8007FF80 -- SepReview
 // 80081dfc -- UsaRetail
@@ -1729,7 +1729,7 @@ struct Data
 	// 80082130 -- JpnTrial
 	// 8008351c -- EurRetail
 	// 800864c4 -- JpnRetail
-	void (*opcodeFunc[0xb])(struct SongSeq *);
+	void (* P32 opcodeFunc[0xb])(struct SongSeq *);
 
 	// 800812ac -- SepReview
 	// 80083030 -- UsaRetail
@@ -1751,7 +1751,7 @@ struct Data
 
 		struct
 		{
-			void *ptr;
+			void * P32 ptr;
 			int num;
 		} voiceSet
 #if BUILD <= UsaRetail
@@ -1808,22 +1808,22 @@ struct Data
 	DriverModelExtraSlot driverModelExtras[LOAD_DRIVER_MODEL_EXTRA_COUNT];
 
 	// 80083a1c
-	struct Model *podiumModel_firstPlace;
-	struct Model *podiumModel_secondPlace;
-	struct Model *podiumModel_thirdPlace;
-	struct Model *podiumModel_tawna;
+	struct Model * P32 podiumModel_firstPlace;
+	struct Model * P32 podiumModel_secondPlace;
+	struct Model * P32 podiumModel_thirdPlace;
+	struct Model * P32 podiumModel_tawna;
 
 	// 80083a2c
-	struct Model *podiumModel_unk1;
+	struct Model * P32 podiumModel_unk1;
 
 	// 80083a30
-	struct Model *podiumModel_dingoFire;
+	struct Model * P32 podiumModel_dingoFire;
 
 	// 80083a34
-	struct Model *podiumModel_unk2;
+	struct Model * P32 podiumModel_unk2;
 
 	// 80083a38
-	struct Model *podiumModel_podiumStands;
+	struct Model * P32 podiumModel_podiumStands;
 
 	// 80083a3c
 	struct LoadQueueSlot currSlot;
@@ -1838,7 +1838,7 @@ struct Data
 	// 231 = 80031a08
 	// 232 = 80031a20
 	// 233 = 80031a38
-	void *overlayCallbackFuncs[4]; // probably `(void(*)(struct LoadQueueSlot*))[4]`
+	void * P32 overlayCallbackFuncs[4]; // probably `(void(*)(struct LoadQueueSlot*))[4]`
 
 	// 80081CFC -- SepReview
 	// 80083A80 -- UsaRetail
@@ -1923,7 +1923,7 @@ struct Data
 	// 80083128 -- JpnTrial
 	// 80084500 -- EurRetail
 	// 800874bc -- JpnRetail
-	void *PtrClipBuffer[4];
+	void * P32 PtrClipBuffer[4];
 
 // not in Sep3, after PtrClipBuffer is 0,3,6,9
 #if BUILD >= UsaRetail
@@ -2138,7 +2138,7 @@ struct Data
 	struct MetaDataBOSS BossWeaponPinstripe[3 * 2];
 
 	// 0x800859d0
-	struct MetaDataBOSS *bossWeaponMetaPtr[5];
+	struct MetaDataBOSS * P32 bossWeaponMetaPtr[5];
 
 #if BUILD == SepReview
 	// Maybe there's more menu structs???
@@ -2410,7 +2410,7 @@ struct Data
 	// [1] = 2P P1
 	// [2] = 4P P1
 	// [3] = 4P P1
-	struct UiElement2D *hudStructPtr[4];
+	struct UiElement2D * P32 hudStructPtr[4];
 
 	// 8008626c
 	// 8 XY values
@@ -2587,8 +2587,8 @@ struct Data
 		// This removes QuipStr from search algorithm,
 		// to make it impossible for quips to repeat.
 		// Somewhere the linked list needs to restart itself
-		struct QuipStr* ptrQuipStrCurr;
-		struct QuipStr* ptrQuipStrNext;
+		struct QuipStr* P32 ptrQuipStrCurrstruct QuipStr* P32 ptrQuipStrCurr;
+		struct QuipStr* P32 ptrQuipStrNextstruct QuipStr* P32 ptrQuipStrNext;
 		
 		s16 unk0;
 
@@ -2677,7 +2677,7 @@ struct Data
 	// 0x80087EF4 - pointer to 0x80086e94
 	struct
 	{
-		void *physEntry;
+		void * P32 physEntry;
 		int numEntries;
 	} bakedGteMath[BAKED_GTE_MATRIX_COUNT];
 

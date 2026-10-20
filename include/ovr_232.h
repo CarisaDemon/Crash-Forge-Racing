@@ -114,7 +114,7 @@ struct BossGarageDoor
 	// so you can't spam open/close
 	int cooldown;
 
-	struct Instance *garageTopInst;
+	struct Instance * P32 garageTopInst;
 
 	SVec3 rot;
 	s16 _pad_rot;
@@ -162,8 +162,8 @@ CTR_STATIC_ASSERT(sizeof(AdventureHubDoorID) == 0x2);
 
 struct WoodDoor
 {
-	struct Instance *otherDoor;
-	struct Instance *keyInst[AH_WOOD_DOOR_KEY_COUNT];
+	struct Instance * P32 otherDoor;
+	struct Instance * P32 keyInst[AH_WOOD_DOOR_KEY_COUNT];
 
 	// 0x14 (5)
 	SVec3 doorRot;
@@ -338,7 +338,7 @@ struct AHPauseMember
 	s16 _pad_rot;
 
 	// 0xC
-	struct Instance *inst;
+	struct Instance * P32 inst;
 
 	// 0x10 -- size
 };
@@ -349,7 +349,7 @@ struct PauseObject
 	struct AHPauseMember members[AH_PAUSE_MEMBER_COUNT];
 
 	// 0xE0
-	struct Thread *t;
+	struct Thread * P32 t;
 
 	// 0xe4 -- size
 };
@@ -409,7 +409,7 @@ CTR_STATIC_ASSERT(offsetof(struct AHPauseInstance, lightDir) == 0xc);
 struct WarpPad
 {
 	// 0x0
-	struct Instance *inst[WPIS_NUM_INSTANCES];
+	struct Instance * P32 inst[WPIS_NUM_INSTANCES];
 
 	// 0x28
 	SVec3 spinRot_Prize;
@@ -493,7 +493,7 @@ enum AHSaveObjConstants
 struct SaveObj
 {
 	// 0x0
-	struct Instance *inst;
+	struct Instance * P32 inst;
 	// 0x4
 	AHSaveObjFlagSet flags;
 	// 0x6

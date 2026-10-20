@@ -21,8 +21,8 @@ int NativeGTE_GetCurrentSubpixelFixed(int fifoIndex, s32 *x16, s32 *y16);
 
 struct RenderBucketEntry
 {
-	struct Instance *inst;
-	struct Instance *instPlayerBase;
+	struct Instance * P32 inst;
+	struct Instance * P32 instPlayerBase;
 };
 
 struct RenderBucketQueueState

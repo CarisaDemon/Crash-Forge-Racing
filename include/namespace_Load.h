@@ -349,7 +349,7 @@ enum LoadType
 struct LoadQueueSlot
 {
 	// 0x0
-	struct BigHeader *ptrBigfileCdPos_UNUSED;
+	struct BigHeader * P32 ptrBigfileCdPos_UNUSED;
 
 	// 0x4
 	u16 flags;
@@ -361,13 +361,13 @@ struct LoadQueueSlot
 	u32 subfileIndex;
 
 	// 0xC
-	void *ptrDestination;
+	void * P32 ptrDestination;
 
 	// 0x10
 	u32 size_UNUSED;
 
 	// 0x14
-	void (*callbackFuncPtr)(struct LoadQueueSlot *);
+	void (* P32 callbackFuncPtr)(struct LoadQueueSlot *);
 };
 
 #define LOAD_QUEUE_CALLBACK_SET_POINTER ((void (*)(struct LoadQueueSlot *)) - 2)
