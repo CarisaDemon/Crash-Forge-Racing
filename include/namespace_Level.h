@@ -155,12 +155,12 @@ struct AnimTex
 
 struct PVS
 {
-	int *visLeafSrc;
-	int *visFaceSrc;
-	struct Instance **visInstSrc;
+	int * P32 visLeafSrc;
+	int * P32 visFaceSrc;
+	struct Instance * P32 * P32 visInstSrc;
 
 	// either OVert or SCVert
-	int *visExtraSrc;
+	int * P32 visExtraSrc;
 };
 
 typedef s16 BspChildId;

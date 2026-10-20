@@ -508,7 +508,7 @@ void BOTS_InitNavPath(struct GameTracker *gGT, s16 index)
 {
 	(void)gGT;
 	struct NavHeader *nh = 0;
-	struct NavHeader **LevNavTable = sdata->gGT->level1->LevNavTable;
+	struct NavHeader * P32 *LevNavTable = sdata->gGT->level1->LevNavTable;
 
 	if (LevNavTable != 0)
 	{

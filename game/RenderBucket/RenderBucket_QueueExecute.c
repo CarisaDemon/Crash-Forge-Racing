@@ -2916,7 +2916,7 @@ void *RenderBucket_QueueLevInstances(struct CameraDC *cDC, struct OTMem *otState
 
 	for (int player = count - 1; player >= 0; player--)
 	{
-		struct Instance **visInstSrc = cDC[player].visInstSrc;
+		struct Instance * P32 *visInstSrc = cDC[player].visInstSrc;
 
 		if (visInstSrc == 0)
 		{

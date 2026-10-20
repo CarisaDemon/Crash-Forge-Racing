@@ -304,7 +304,7 @@ void LOAD_LangFile(int bigfilePtr, int lang)
 
 	int i;
 	int numStrings;
-	char **strArray;
+	char * P32 *strArray;
 
 #if BUILD == EurRetail
 	// This is to turn the screen black for a bit (optional)
@@ -326,7 +326,7 @@ void LOAD_LangFile(int bigfilePtr, int lang)
 	}
 
 	numStrings = lngFile->numStrings;
-	strArray = (char **)((u32)lngFile + lngFile->offsetToPtrArr);
+	strArray = (char * P32 *)((uintptr_t)lngFile + lngFile->offsetToPtrArr);
 
 	sdata->numLngStrings = numStrings;
 	sdata->lngStrings = strArray;

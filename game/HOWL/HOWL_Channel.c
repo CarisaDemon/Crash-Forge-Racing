@@ -316,7 +316,7 @@ void Channel_ParseSongToChannels()
 {
 	struct Song *song;
 	struct SongSeq *seq;
-	struct SongSeq **seqEntry;
+	struct SongSeq * P32 *seqEntry;
 	b32 boolVolumeChange;
 
 	if (sdata->boolAudioEnabled == 0)

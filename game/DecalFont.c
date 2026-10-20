@@ -493,7 +493,7 @@ void DecalFont_DrawLineStrlen(char *str, s16 len, int posX, s16 posY, s16 fontTy
 
 				if (iconID < gGT->iconGroup[iconGroupID]->numIcons)
 				{
-					struct Icon **iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[iconGroupID]);
+					struct Icon * P32 *iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[iconGroupID]);
 
 					DecalHUD_DrawPolyGT4(iconPtrArray[iconID],
 
@@ -524,7 +524,7 @@ void DecalFont_DrawLineStrlen(char *str, s16 len, int posX, s16 posY, s16 fontTy
 
 			if (iconStruct == 0)
 			{
-				struct Icon **iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[iconGroupID]);
+				struct Icon * P32 *iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[iconGroupID]);
 				if (kanaID < gGT->iconGroup[iconGroupID]->numIcons)
 					iconStruct = iconPtrArray[kanaID];
 			}
@@ -543,7 +543,7 @@ void DecalFont_DrawLineStrlen(char *str, s16 len, int posX, s16 posY, s16 fontTy
 
 #else // i.e. european build
 
-			struct Icon **iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[iconGroupID]);
+			struct Icon * P32 *iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[iconGroupID]);
 
 			for (; numCharacters > 0; numCharacters--, pixWidthExtra += data.font_EurPixWidthExtra[fontType])
 			{
