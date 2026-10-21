@@ -91,7 +91,7 @@ static uint32_t s_nativeCNKTornadoSteps[NATIVE_CNK_TORNADO_SOUND_COUNT];
 static u8 s_nativeCNKTornadoPlaying[NATIVE_CNK_TORNADO_SOUND_COUNT];
 static int s_nativeCNKTornadoPreloaded = 0;
 
-#define NATIVE_ONLINE_SFX_SOUND_COUNT 8
+#define NATIVE_ONLINE_SFX_SOUND_COUNT 11
 static struct NativeEnginePcm s_nativeOnlineSfxClips[NATIVE_ONLINE_SFX_SOUND_COUNT];
 static uint64_t s_nativeOnlineSfxPhases[NATIVE_ONLINE_SFX_SOUND_COUNT];
 static uint32_t s_nativeOnlineSfxSteps[NATIVE_ONLINE_SFX_SOUND_COUNT];
@@ -459,7 +459,10 @@ int NativeAudio_OnlineSfxPreload(void)
         "assets/audio/online_sfx/gatwarp2.wav",
         "assets/audio/online_sfx/gatwarp3.wav",
         "assets/audio/online_sfx/clktick3.wav",
-        "assets/audio/online_sfx/magtran2.wav"
+        "assets/audio/online_sfx/magtran2.wav",
+        "assets/audio/online_sfx/gateunlk.wav",
+        "assets/audio/online_sfx/wfdown.wav",
+        "assets/audio/online_sfx/stoplit1.wav"
     };
     struct NativeEnginePcm loaded[NATIVE_ONLINE_SFX_SOUND_COUNT] = {{0}};
     int ready = 0;

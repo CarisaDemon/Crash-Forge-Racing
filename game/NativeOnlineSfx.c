@@ -119,6 +119,8 @@ void NativeOnlineSfx_UpdateRaceWarpCountdown(
         wholeSecond != state->lastRaceWarpSecond)
     {
         state->lastRaceWarpSecond = wholeSecond;
+        if (wholeSecond == 3)
+            play(NATIVE_ONLINE_SFX_COUNTDOWN_UNLOCK, user);
         play(NATIVE_ONLINE_SFX_WARP_WARNING, user);
     }
 }
@@ -171,6 +173,12 @@ const char *NativeOnlineSfx_GetAssetName(enum NativeOnlineSfxEvent eventId)
             return "clktick3.wav";
         case NATIVE_ONLINE_SFX_CUSTOMIZATION_DONE:
             return "magtran2.wav";
+        case NATIVE_ONLINE_SFX_COUNTDOWN_UNLOCK:
+            return "gateunlk.wav";
+        case NATIVE_ONLINE_SFX_CHAT_PLAYER:
+            return "wfdown.wav";
+        case NATIVE_ONLINE_SFX_CHAT_SYSTEM:
+            return "stoplit1.wav";
         default:
             return "";
     }

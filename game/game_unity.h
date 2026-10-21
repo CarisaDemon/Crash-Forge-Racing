@@ -144,6 +144,7 @@
 #include "MAIN/MainFreeze.c"
 
 #include "MAIN/MainGameStart.c"
+#include "NativeTimeTrialLog.c"
 #include "MAIN/MainGameEnd.c"
 #include "MAIN/MainStats.c"
 
