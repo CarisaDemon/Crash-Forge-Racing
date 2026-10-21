@@ -122,7 +122,7 @@ void UI_RenderFrame_Racing()
 	if (gGT->level1->ptrSpawnType1->count != 0)
 #endif
 	{
-		void **pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
+		void * P32 *pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
 		levPtrMap = pointers[ST1_MAP];
 	}
 

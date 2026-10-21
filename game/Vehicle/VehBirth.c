@@ -622,7 +622,7 @@ struct Model *VehBirth_GetModelByName(char *searchName)
 		}
 	}
 #endif
-	struct Model **models = (struct Model **)sdata->PLYROBJECTLIST;
+	struct Model * P32 *models = (struct Model * P32 *)sdata->PLYROBJECTLIST;
 
 	if (
 	    // list is valid, and first element is valid

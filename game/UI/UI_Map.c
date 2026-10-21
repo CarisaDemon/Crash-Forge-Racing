@@ -97,7 +97,7 @@ void UI_Map_DrawMap(struct Icon *mapTop, struct Icon *mapBottom, s16 posX, s16 p
 
 	if (gGT->level1->ptrSpawnType1 != 0)
 	{
-		void **pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
+		void * P32 *pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
 		mapMetadata = pointers[ST1_MAP];
 	}
 

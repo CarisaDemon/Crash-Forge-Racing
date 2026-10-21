@@ -146,7 +146,7 @@ void RB_Armadillo_LInB(struct Instance *inst)
 	struct Armadillo *armObj;
 	SVECTOR rot;
 	s16 *metaArray;
-	void **pointers;
+	void * P32 *pointers;
 	struct Thread *t;
 
 	if (inst->thread != 0)

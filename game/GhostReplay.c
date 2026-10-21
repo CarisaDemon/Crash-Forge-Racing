@@ -413,7 +413,7 @@ void GhostReplay_Init1(void)
 			s16 ghostLevelID = gGT->levelID;
 #endif
 			s32 timeTrialFlags = sdata->gameProgress.highScoreTracks[ghostLevelID].timeTrialFlags;
-			void **pointers = NULL;
+			void * P32 *pointers = NULL;
 
 #if defined(CTR_NATIVE)
 			if (NativeCustomTracks_IsSelected())
@@ -424,7 +424,7 @@ void GhostReplay_Init1(void)
 				 * independent and continue through the normal path above. */
 				if (gGT->level1 && gGT->level1->ptrSpawnType1)
 				{
-					void **candidate = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
+					void * P32 *candidate = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
 					if (GhostReplay_NativeRangeInMempack(
 						candidate, sizeof(void *) * (ST1_NOXIDE + 1)))
 						pointers = candidate;

@@ -206,7 +206,7 @@ void RB_Orca_LInB(struct Instance *inst)
 	struct Orca *orcaObj;
 	struct SpawnType2 *spawnType2;
 	struct Thread *t;
-	void **pointers;
+	void * P32 *pointers;
 	s16 *metaArray;
 	int orcaID;
 

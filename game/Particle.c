@@ -1232,7 +1232,7 @@ void Particle_RenderList(struct PushBuffer *pb, void *particleList)
 					goto next_particle;
 				}
 
-				icon = ((struct Icon **)ICONGROUP_GETICONS(iconGroup))[frame];
+				icon = (ICONGROUP_GETICONS(iconGroup))[frame];
 				particle->ptrIconArray = icon;
 			}
 
@@ -1558,7 +1558,7 @@ struct Particle *Particle_Init(u32 param_1, struct IconGroup *ig, struct Particl
 	p->ptrIconGroup = ig;
 	if (ig != NULL && ig->numIcons != 0 && ig->numIcons > 0)
 	{
-		p->ptrIconArray = ((struct Icon **)ICONGROUP_GETICONS(ig))[0];
+		p->ptrIconArray = (ICONGROUP_GETICONS(ig))[0];
 	}
 	else
 	{

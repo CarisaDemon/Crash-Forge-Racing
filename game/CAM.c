@@ -562,7 +562,7 @@ s32 CAM_Path_GetNumPoints(void)
 		return 0;
 	}
 
-	void **ptrs = ST1_GETPOINTERS(ptrSpawnType1);
+	void * P32 *ptrs = ST1_GETPOINTERS(ptrSpawnType1);
 	introCam = ptrs[ST1_CAMERA_PATH];
 	if (introCam == NULL)
 	{
@@ -597,7 +597,7 @@ u8 CAM_Path_Move(s32 frameIndex, s16 *position, s16 *rotation, s16 *pathFlagsOut
 		return 0;
 	}
 
-	void **ptrs = ST1_GETPOINTERS(sdata->gGT->level1->ptrSpawnType1);
+	void * P32 *ptrs = ST1_GETPOINTERS(sdata->gGT->level1->ptrSpawnType1);
 	s16 *ptrCam = ptrs[ST1_CAMERA_PATH];
 
 	u16 pathNumNode = (u16)ptrCam[0];
@@ -1955,7 +1955,7 @@ LAB_8001ab04:
 #endif
 			{
 			struct SpawnType1 *st1 = gGT->level1->ptrSpawnType1;
-			void **pointers = ST1_GETPOINTERS(st1);
+			void * P32 *pointers = ST1_GETPOINTERS(st1);
 			u8 *cameraPath = pointers[ST1_CAMERA_PATH];
 			s32 flyInDone = 0;
 
@@ -2267,7 +2267,7 @@ void CAM_ThTick(struct Thread *t)
 		goto SkipNewCameraEOR;
 	}
 
-	void **ptrs = ST1_GETPOINTERS(psVar14);
+	void * P32 *ptrs = ST1_GETPOINTERS(psVar14);
 	psVar19 = ptrs[ST1_CAMERA_EOR];
 
 	// number of EOR cameras

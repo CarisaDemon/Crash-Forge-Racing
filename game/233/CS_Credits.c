@@ -179,7 +179,7 @@ void CS_Credits_Init(void)
 	advProg = &sdata->advProgress;
 	creditsObj = &creditsBSS.creditsObj;
 
-	void **pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
+	void * P32 *pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
 	CLH = pointers[ST1_CREDITS];
 
 	creditsBSS.dancerThread = 0;

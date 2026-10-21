@@ -470,7 +470,7 @@ void RB_Plant_LInB(struct Instance *inst)
 	if (ptrSpawnType1->count > 0)
 	{
 		// puts plants on separate cycles
-		void **pointers = ST1_GETPOINTERS(ptrSpawnType1);
+		void * P32 *pointers = ST1_GETPOINTERS(ptrSpawnType1);
 		metaArray = (s16 *)pointers[ST1_SPAWN];
 
 		plantID = inst->name[strlen(inst->name) - 1] - '0';

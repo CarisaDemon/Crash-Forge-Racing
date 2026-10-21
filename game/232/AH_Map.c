@@ -720,7 +720,7 @@ void AH_Map_Main(void)
 
 	if (gGT->level1->ptrSpawnType1->count != 0)
 	{
-		void **pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
+		void * P32 *pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
 		map = pointers[ST1_MAP];
 	}
 

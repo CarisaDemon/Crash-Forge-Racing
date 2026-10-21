@@ -451,7 +451,7 @@ void RB_FlameJet_LInB(struct Instance *inst)
 	if (sdata->gGT->level1->ptrSpawnType1->count > 0)
 	{
 		// put on separate cycles
-		void **pointers = ST1_GETPOINTERS(sdata->gGT->level1->ptrSpawnType1);
+		void * P32 *pointers = ST1_GETPOINTERS(sdata->gGT->level1->ptrSpawnType1);
 		metaArray = (s16 *)pointers[ST1_SPAWN];
 
 		fjID = inst->name[strlen(inst->name) - 1] - '0';

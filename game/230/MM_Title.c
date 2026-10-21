@@ -619,7 +619,7 @@ void MM_Title_Init(void)
 
 		gGT->pushBuffer[0].distanceToScreen_CURR = TITLE_INTRO_DISTANCE_TO_SCREEN;
 
-		void **pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
+		void * P32 *pointers = ST1_GETPOINTERS(gGT->level1->ptrSpawnType1);
 
 		// pointer to Intro Cam, to view Crash holding Trophy in main menu
 		D230.titleIntroCameraPath = pointers[ST1_CAMERA_PATH];

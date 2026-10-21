@@ -662,7 +662,7 @@ static struct TextureLayout *DrawLevelOvr1P_ResolveTexturePointer(uintptr_t text
 
 	if ((texturePtr & 1) != 0)
 	{
-		return *(struct TextureLayout **)(texturePtr - 1);
+		return *(struct TextureLayout * P32 *)(texturePtr - 1);
 	}
 
 	return (struct TextureLayout *)texturePtr;
@@ -1610,12 +1610,12 @@ static struct TextureLayout *DrawLevelOvr1P_ResolveTexturePointerChecked(uintptr
 	{
 		uintptr_t activePtrSlot = texturePtr - 1;
 
-		if (!DrawLevelOvr1P_IsNativeLevelSpan(activePtrSlot, sizeof(texture)))
+		if (!DrawLevelOvr1P_IsNativeLevelSpan(activePtrSlot, sizeof(struct TextureLayout * P32)))
 		{
 			return NULL;
 		}
 
-		texture = *(struct TextureLayout **)activePtrSlot;
+		texture = *(struct TextureLayout * P32 *)activePtrSlot;
 	}
 	else
 	{

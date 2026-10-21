@@ -25,7 +25,7 @@ void CTR_CycleTex_LEV(struct AnimTex *animtex, int timer)
 		// save result
 		curAnimTex->frameCurr = frameCurr;
 
-		struct IconGroup4 **ptrArray = ANIMTEX_GETARRAY(curAnimTex);
+		struct IconGroup4 * P32 *ptrArray = ANIMTEX_GETARRAY(curAnimTex);
 
 		// Save new frame
 		// For levels, this is just a pointer
@@ -57,7 +57,7 @@ void CTR_CycleTex_Model(struct AnimTex *animtex, int timer)
 		// save result
 		curAnimTex->frameCurr = frameCurr;
 
-		struct IconGroup4 **ptrArray = ANIMTEX_GETARRAY(curAnimTex);
+		struct IconGroup4 * P32 *ptrArray = ANIMTEX_GETARRAY(curAnimTex);
 
 		// Save new frame
 		// For Model, this is a pointer to a pointer

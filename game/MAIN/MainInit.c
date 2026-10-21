@@ -421,7 +421,7 @@ void MainInit_JitPoolsNew(struct GameTracker *gGT)
 		int *pointer = (int *)pool->free.first;
 		while (pointer != (int *)0x0)
 		{
-			*(int **)(pointer + 2) = pointer + 2;
+			*(int * P32 *)(pointer + 2) = pointer + 2;
 			pointer = (int *)*pointer;
 		}
 	}

@@ -185,7 +185,7 @@ void *LOAD_DramFile(void *bigfilePtr, int subfileIndex, void *ptrDestination, u3
 	{
 		loadedFile = LOAD_ReadFile_ex(bigfilePtr, LT_GETADDR, subfileIndex, NULL, sizePtr, LOAD_DramFileCallback);
 		data.currSlot.ptrDestination = loadedFile;
-		*(void **)ptrDestination = loadedFile;
+		*(void * P32 *)ptrDestination = loadedFile;
 		return loadedFile;
 	}
 
@@ -270,7 +270,7 @@ void *LOAD_VramFile(void *bigfilePtr, int subfileIndex, void *ptrDestination, u3
 	{
 		loadedFile = LOAD_ReadFile_ex(bigfilePtr, LT_VRAM, subfileIndex, NULL, sizePtr, LOAD_VramFileCallback);
 		data.currSlot.ptrDestination = loadedFile;
-		*(void **)ptrDestination = loadedFile;
+		*(void * P32 *)ptrDestination = loadedFile;
 		return loadedFile;
 	}
 

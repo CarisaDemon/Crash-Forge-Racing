@@ -565,7 +565,7 @@ struct SampleBlockHeader
 
 	// s16 spuIndexArr[0];
 };
-#define SBHEADER_GETARR(x) (s16 *)((u32)x + sizeof(struct SampleBlockHeader))
+#define SBHEADER_GETARR(x) (s16 *)((uintptr_t)x + sizeof(struct SampleBlockHeader))
 
 struct SpuAddrEntry
 {

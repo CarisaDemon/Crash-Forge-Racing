@@ -408,14 +408,14 @@ static int RenderLists_Select1P2PSlot(const struct BSP *bsp, struct PushBuffer *
 	return RENDER_LIST_SLOT_DYNAMIC_SUBDIV;
 }
 
-static struct VisMemBspListNode **RenderLists_Get1P2PHead(void *LevRenderList, int slotIndex)
+static struct VisMemBspListNode * P32 *RenderLists_Get1P2PHead(void *LevRenderList, int slotIndex)
 {
 	if (slotIndex == RENDER_LIST_SLOT_FULL_DYNAMIC)
 	{
-		return (struct VisMemBspListNode **)((char *)LevRenderList + 0x28);
+		return (struct VisMemBspListNode * P32 *)((char *)LevRenderList + 0x28);
 	}
 
-	return (struct VisMemBspListNode **)((char *)LevRenderList + slotIndex * 8 + 4);
+	return (struct VisMemBspListNode * P32 *)((char *)LevRenderList + slotIndex * 8 + 4);
 }
 
 static int RenderLists_Select3P4PSlot(const struct BSP *bsp)
@@ -438,7 +438,7 @@ static int RenderLists_Select3P4PSlot(const struct BSP *bsp)
 	return 1;
 }
 
-static void RenderLists_LinkBsp(struct BSP *bspRoot, struct BSP *bsp, struct VisMemBspListNode **head, struct VisMemBspListNode *bspList)
+static void RenderLists_LinkBsp(struct BSP *bspRoot, struct BSP *bsp, struct VisMemBspListNode * P32 *head, struct VisMemBspListNode *bspList)
 {
 	struct VisMemBspListNode *node;
 	int bspIndex = bsp - bspRoot;
@@ -595,7 +595,7 @@ static int RenderLists_Walk3P4P(struct BSP *bspRoot, const int *visLeafList, str
 	if ((bspRoot->flag & BSP_NODE_FLAG_LEAF) != 0)
 	{
 		int slotIndex = RenderLists_Select3P4PSlot(bspRoot);
-		struct VisMemBspListNode **head = (struct VisMemBspListNode **)((char *)LevRenderList + slotIndex * 8 + 4);
+		struct VisMemBspListNode * P32 *head = (struct VisMemBspListNode * P32 *)((char *)LevRenderList + slotIndex * 8 + 4);
 
 		RenderLists_LinkBsp(bspRoot, bspRoot, head, bspList);
 		return 1;
@@ -623,7 +623,7 @@ static int RenderLists_Walk3P4P(struct BSP *bspRoot, const int *visLeafList, str
 			}
 
 			int slotIndex = RenderLists_Select3P4PSlot(bsp);
-			struct VisMemBspListNode **head = (struct VisMemBspListNode **)((char *)LevRenderList + slotIndex * 8 + 4);
+			struct VisMemBspListNode * P32 *head = (struct VisMemBspListNode * P32 *)((char *)LevRenderList + slotIndex * 8 + 4);
 
 			RenderLists_LinkBsp(bspRoot, bsp, head, bspList);
 			count++;
