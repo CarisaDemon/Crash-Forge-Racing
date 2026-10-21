@@ -332,7 +332,7 @@ int LOAD_TenStages(struct GameTracker *gGT, int loadingStage, struct BigHeader *
 		// clear and reset
 		LibraryOfModels_Clear(gGT);
 
-		sdata->PLYROBJECTLIST = (int **)((u32)sdata->ptrMPK + 4);
+		sdata->PLYROBJECTLIST = (int * P32 *)((uintptr_t)sdata->ptrMPK + 4);
 		if (sdata->ptrMPK == 0)
 		{
 			sdata->PLYROBJECTLIST = 0;
@@ -549,7 +549,7 @@ int LOAD_TenStages(struct GameTracker *gGT, int loadingStage, struct BigHeader *
 		// that does NOT overwrite the hub VRAM
 		int podiumFileVariant = LOAD_GetAdvPackIndex() - 1;
 
-		struct Model **podiumModels = &data.podiumModel_firstPlace;
+		struct Model * P32 *podiumModels = &data.podiumModel_firstPlace;
 		for (int i = LOAD_PODIUM_LAST_MODEL_SLOT; i >= 0; i--)
 		{
 			podiumModels[i] = NULL;
@@ -564,7 +564,7 @@ int LOAD_TenStages(struct GameTracker *gGT, int loadingStage, struct BigHeader *
 
 		int fileIndex;
 		u8 *ptrIndexArr = &gGT->podium_modelIndex_First;
-		struct Model **ptrModelPtrArr = podiumModels;
+		struct Model * P32 *ptrModelPtrArr = podiumModels;
 		void (*setPtrCb)(struct LoadQueueSlot *) = LOAD_QUEUE_CALLBACK_SET_POINTER;
 
 		// podium first place
@@ -614,7 +614,7 @@ int LOAD_TenStages(struct GameTracker *gGT, int loadingStage, struct BigHeader *
 		if (((gGT->gameMode1 & ADVENTURE_ARENA) != 0) && (gGT->podiumRewardID != NOFUNC) // 0
 		)
 		{
-			struct Model **modelPtrArr = &data.podiumModel_firstPlace;
+			struct Model * P32 *modelPtrArr = &data.podiumModel_firstPlace;
 
 			for (int i = 0; i < LOAD_PODIUM_MODEL_SLOT_COUNT; i++)
 			{

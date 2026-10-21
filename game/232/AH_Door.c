@@ -616,7 +616,7 @@ void AH_Door_LInB(struct Instance *inst)
 	struct Model *m;
 	struct ModelHeader *headers;
 	struct WoodDoor *woodDoor;
-	struct Instance **instPtrArr;
+	struct Instance * P32 *instPtrArr;
 
 	gGT = sdata->gGT;
 	levelID = gGT->levelID;

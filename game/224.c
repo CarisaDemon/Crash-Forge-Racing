@@ -43,7 +43,7 @@ void TT_EndEvent_DrawMenu(void)
 	s16 endX;
 	SVec2 pos;
 	struct GameTracker *gGT = sdata->gGT;
-	char **lngStrings = sdata->lngStrings;
+	char * P32 *lngStrings = sdata->lngStrings;
 	u32 gameModeEnd = gGT->gameModeEnd;
 
 	sdata->flags_timeTrialEndOfRace |= TT_CLOCK_DISPLAY_FLAG;

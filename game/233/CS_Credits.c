@@ -248,7 +248,7 @@ void CS_Credits_Init(void)
 
 	creditsBSS.numStrings = creditsDst->numStrings;
 
-	char **ptrStrings = (char **)CREDITSHEADER_GETSTRINGS(creditsDst);
+	char * P32 *ptrStrings = (char * P32 *)CREDITSHEADER_GETSTRINGS(creditsDst);
 	creditsBSS.ptrStrings = ptrStrings;
 
 	for (i = 0; i < creditsBSS.numStrings; i++)
@@ -294,7 +294,7 @@ void CS_Credits_NewDancer(struct Thread *dancerTh, int dancerModelID)
 
 	creditsObj->countdown = CS_CREDITS_COUNTDOWN_FRAMES;
 
-	char **ptrStrings = creditsBSS.ptrStrings;
+	char * P32 *ptrStrings = creditsBSS.ptrStrings;
 
 	// less than TAWNA1
 	if (dancerModelID < STATIC_TAWNA1)

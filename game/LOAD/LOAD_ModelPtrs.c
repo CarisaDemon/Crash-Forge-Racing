@@ -31,7 +31,7 @@ void LOAD_GlobalModelPtrs_MPK()
 
 	if (sdata->PLYROBJECTLIST != 0)
 	{
-		LibraryOfModels_Store(gGT, -1, (struct Model **)sdata->PLYROBJECTLIST);
+		LibraryOfModels_Store(gGT, -1, (struct Model * P32 *)sdata->PLYROBJECTLIST);
 	}
 #if defined(CTR_NATIVE)
 	/* The retail 4P pack is still loaded, but its low-detail fourth

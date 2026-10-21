@@ -3429,7 +3429,7 @@ b32 MM_Characters_boolIsInvalid(s16 *iconPerPlayer, s16 characterID, s16 player)
 // specific to main menu lev, altered in oxide mod
 struct Model *MM_Characters_GetModelByName(const char *name)
 {
-	struct Model **models;
+	struct Model * P32 *models;
 	struct Model *model;
 	struct Level *level1 = sdata->gGT->level1;
 

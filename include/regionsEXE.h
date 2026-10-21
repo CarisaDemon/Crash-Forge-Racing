@@ -1767,7 +1767,7 @@ struct Data
 	// 80082788 -- JpnTrial
 	// 80083b74 -- EurRetail
 	// 80086b1c -- JpnRetail
-	int voiceSetPtr[0x10];
+	void * P32 voiceSetPtr[0x10];
 
 	// 800838dc -- UsaRetail
 	u8 voiceID[0x18];

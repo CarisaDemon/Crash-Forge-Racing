@@ -116,7 +116,7 @@ void PROC_DestroyBloodline(struct Thread *t)
 
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x80041f58-0x80041ff4.
-void PROC_CheckBloodlineForDead(struct Thread **replaceSelf, struct Thread *th)
+void PROC_CheckBloodlineForDead(struct Thread * P32 *replaceSelf, struct Thread *th)
 {
 	while (th != 0)
 	{

@@ -217,7 +217,7 @@ int CS_Instance_SafeCheckAnimFrame(struct Instance *inst, int animIndex, int LOD
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x800ac694-0x800ac714
 b32 CS_Instance_BoolPlaySound(struct CutsceneObj *cs, struct Instance *desiredInst)
 {
-	struct Instance **visInstSrc;
+	struct Instance * P32 *visInstSrc;
 	struct InstDrawPerPlayer *idpp;
 
 	if ((desiredInst == NULL) || ((cs->flags & CS_FLAG_SOUND_ONSCREEN_ONLY) == 0))

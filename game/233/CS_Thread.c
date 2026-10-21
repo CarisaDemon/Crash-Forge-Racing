@@ -191,7 +191,7 @@ int CS_Thread_UseOpcode(struct Instance *instance, struct CutsceneObj *cs)
 	u16 cutsceneFlags;
 	u32 conditionMet;
 	int lodIndexState;
-	char *const *cutsceneOpcodes;
+	char * P32 const *cutsceneOpcodes;
 	s16 levelToLoad;
 	int distanceToScreen;
 	struct Thread *dancerThread;
@@ -1815,7 +1815,7 @@ struct Thread *CS_Thread_Init(s16 modelID, const char *name, struct CsThreadInit
 		}
 		else if ((u32)(modelID - STATIC_CRASHDANCE) < CS_DANCE_MODEL_SCRIPT_COUNT)
 		{
-			char *const *base;
+			char * P32 const *base;
 			int off = (modelID - STATIC_CRASHDANCE);
 
 			if (modelID == gGT->podium_modelIndex_First)

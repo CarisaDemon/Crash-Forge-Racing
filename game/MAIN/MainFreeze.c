@@ -376,7 +376,7 @@ void MainFreeze_ConfigDrawArrows(s16 offsetX, s16 offsetY, char *str)
 	// get color data
 	colorPtr = data.ptrColor[color];
 
-	struct Icon **iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[4]);
+	struct Icon * P32 *iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[4]);
 
 	// Draw left arrow
 	DecalHUD_Arrow2D(

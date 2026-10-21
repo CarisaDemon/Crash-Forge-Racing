@@ -227,7 +227,7 @@ void Particle_FuncPtr_ExhaustUnderwater(struct Particle *p)
 
 		if (icon != NULL)
 		{
-			struct Icon **ptrIconArray = ICONGROUP_GETICONS(icon);
+			struct Icon * P32 *ptrIconArray = ICONGROUP_GETICONS(icon);
 
 			// actually the first icon pointer in the array,
 			// not the pointer to the array itself
@@ -438,9 +438,9 @@ static void Particle_UpdateIconFrame(struct Particle *p, u16 flagsSetColor)
 }
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x8003eefc-0x8003f434
-void Particle_UpdateList(struct Particle **listHead, struct Particle *p)
+void Particle_UpdateList(struct Particle * P32 *listHead, struct Particle *p)
 {
-	struct Particle **link = listHead;
+	struct Particle * P32 *link = listHead;
 
 	while (p != NULL)
 	{
@@ -1514,7 +1514,7 @@ static void Particle_RandomizeOscillator(struct ParticleOscillator *localOsc[12]
 
 static void Particle_LinkOscillators(struct Particle *p, struct ParticleOscillator *localOsc[12], u32 flagsAxis)
 {
-	struct ParticleOscillator **link = &p->oscillator;
+	struct ParticleOscillator * P32 *link = &p->oscillator;
 	u32 oscFlags = (s32)flagsAxis >> 16;
 	int axisIndex = 0;
 

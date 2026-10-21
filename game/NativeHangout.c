@@ -217,7 +217,7 @@ static void NativeHangout_DrawChatLine(
 {
 	struct GameTracker *gGT = sdata->gGT;
 	s16 iconGroupID;
-	struct Icon **icons;
+	struct Icon * P32 *icons;
 	u32 *color;
 	int cursorX;
 
@@ -1509,7 +1509,7 @@ static void NativeHangout_DrawRotatedChatLine(
 	u16 rotation)
 {
 	s16 iconGroupID;
-	struct Icon **icons;
+	struct Icon * P32 *icons;
 	u32 *color;
 	double cursor;
 	double start;
@@ -1775,7 +1775,7 @@ static void NativeHangout_DrawTerminalLine(
 	int colorIndex)
 {
 	s16 iconGroupID;
-	struct Icon **icons;
+	struct Icon * P32 *icons;
 	int cursorRight = NATIVE_HANGOUT_TERMINAL_TEXT_LEFT;
 
 	if (gGT == NULL || text == NULL)

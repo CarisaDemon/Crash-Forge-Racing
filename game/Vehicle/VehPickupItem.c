@@ -1054,7 +1054,7 @@ void VehPickupItem_ShootNow(struct Driver *d, s32 weaponID, s32 flags)
 			hurtVal = CLOCK_HURT_DURATION_JUICED;
 		}
 
-		struct Driver **dptr;
+		struct Driver * P32 *dptr;
 
 		for (dptr = &gGT->drivers[0]; dptr < &gGT->drivers[CLOCK_DRIVER_COUNT]; dptr++)
 		{

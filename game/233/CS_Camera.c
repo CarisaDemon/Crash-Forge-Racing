@@ -124,7 +124,7 @@ void CS_Camera_ThTick_Boss(struct Thread *t)
 			break;
 		}
 
-		struct Model **mArr = &D233.ptrModelBossHead;
+		struct Model * P32 *mArr = &D233.ptrModelBossHead;
 
 		for (int i = 0; i < 2; i++)
 		{

@@ -228,8 +228,8 @@ void AH_WarpPad_ThTick(struct Thread *t)
 	struct GameTracker *gGT = sdata->gGT;
 	struct WarpPad *warppadObj = t->object;
 	struct Instance *warppadInst = t->inst;
-	struct Instance **visInstSrc = gGT->cameraDC[0].visInstSrc;
-	struct Instance **instArr = &warppadObj->inst[0];
+	struct Instance * P32 *visInstSrc = gGT->cameraDC[0].visInstSrc;
+	struct Instance * P32 *instArr = &warppadObj->inst[0];
 	MATRIX *warppadMatrix = &warppadInst->matrix;
 
 	int modelID;
@@ -957,7 +957,7 @@ void AH_WarpPad_ThDestroy(struct Thread *t)
 	struct WarpPad *warppadObj = t->object;
 
 	// array of instances in warppad object
-	struct Instance **instArr = &warppadObj->inst[0];
+	struct Instance * P32 *instArr = &warppadObj->inst[0];
 
 	if (instArr[WPIS_CLOSED_1S] != 0)
 	{

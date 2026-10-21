@@ -88,7 +88,7 @@ static int CTR_CycleTex_NativeRangeInMempack(const void *ptr, size_t bytes)
 #endif
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x80021ac0-0x80021b94.
-void CTR_CycleTex_AllModels(u32 numModels, struct Model **pModelArray, int timer)
+void CTR_CycleTex_AllModels(u32 numModels, struct Model * P32 *pModelArray, int timer)
 {
 	struct Model *pModel;
 	struct ModelHeader *pHeader;

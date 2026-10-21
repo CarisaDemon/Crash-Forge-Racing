@@ -92,7 +92,7 @@ void MM_HighScore_Draw(u16 trackIndex, u32 rowIndex, u32 posX, u32 posY)
 	s16 numColor = ((sdata->frameCounter & MM_HIGHSCORE_FLASH_TIMER_BIT) == 0) ? RED : ORANGE;
 	u32 *colorPtr = data.ptrColor[numColor];
 
-	struct Icon **iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[MM_HIGHSCORE_ARROW_ICON_GROUP]);
+	struct Icon * P32 *iconPtrArray = ICONGROUP_GETICONS(gGT->iconGroup[MM_HIGHSCORE_ARROW_ICON_GROUP]);
 	const struct TransitionMeta *titleMeta = &D230.transitionMeta_HighScores[MM_HIGHSCORE_TITLE_META_INDEX];
 	const struct TransitionMeta *bestTrackMeta = &D230.transitionMeta_HighScores[MM_HIGHSCORE_BEST_TRACK_META_INDEX];
 
@@ -134,7 +134,7 @@ void MM_HighScore_Draw(u16 trackIndex, u32 rowIndex, u32 posX, u32 posY)
 			{
 				colorPtr = data.ptrColor[D230.highScoreGhostStars.colorIndex[ghostStarIndex]];
 
-				struct Icon **ptrIconArray = ICONGROUP_GETICONS(gGT->iconGroup[MM_HIGHSCORE_GHOST_STAR_ICON_GROUP]);
+				struct Icon * P32 *ptrIconArray = ICONGROUP_GETICONS(gGT->iconGroup[MM_HIGHSCORE_GHOST_STAR_ICON_GROUP]);
 
 				DecalHUD_DrawPolyGT4(ptrIconArray[MM_HIGHSCORE_GHOST_STAR_ICON_ID],
 				                     titleMeta->currX + offsetX + (ghostStarIndex * MM_HIGHSCORE_GHOST_STAR_X_STEP) + MM_HIGHSCORE_GHOST_STAR_X_OFFSET,

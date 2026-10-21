@@ -27,7 +27,7 @@ static int LibraryOfModels_NativeRangeInMempack(const void *ptr, size_t bytes)
 #endif
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x8003147c-0x800314c0.
-void LibraryOfModels_Store(struct GameTracker *gGT, u32 numModels, struct Model **ptrModelArray)
+void LibraryOfModels_Store(struct GameTracker *gGT, u32 numModels, struct Model * P32 *ptrModelArray)
 {
 #if defined(CTR_NATIVE)
 	const int listIsNativeMempack = LibraryOfModels_NativeRangeInMempack(ptrModelArray, sizeof(*ptrModelArray));

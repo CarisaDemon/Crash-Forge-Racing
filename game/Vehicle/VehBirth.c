@@ -918,7 +918,7 @@ void VehBirth_TireSprites(struct Thread *t)
 	struct IconGroup *tireAnim = gGT->iconGroup[0];
 	int driverID = d->driverID;
 
-	struct Icon **tire = ICONGROUP_GETICONS(tireAnim);
+	struct Icon * P32 *tire = ICONGROUP_GETICONS(tireAnim);
 	d->wheelSprites = tire;
 
 	d->wheelSize = VEH_BIRTH_WHEEL_SIZE;
