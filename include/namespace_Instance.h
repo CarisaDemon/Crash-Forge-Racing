@@ -426,7 +426,7 @@ struct InstDef
 	char name[0x10];
 
 	// 0x10 (0x18 - 8)
-	struct Model *model;
+	struct Model * P32 model;
 
 	// 0x14 (0x1c - 8)
 	SVec3 scale;
@@ -442,7 +442,7 @@ struct InstDef
 	int unk28;
 
 	// 0x2c
-	struct Instance *ptrInstance;
+	struct Instance * P32 ptrInstance;
 
 	// 0x30
 	SVec3 pos;

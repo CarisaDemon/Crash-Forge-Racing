@@ -84,10 +84,10 @@ CTR_STATIC_ASSERT(sizeof(struct GhostPacket) == 0x10);
 struct GhostTape
 {
 	// 0x0
-	struct GhostHeader *gh;
-	void *ptrStart; // gh->0x28
-	void *ptrEnd;   // gh->0x28 + gh->size
-	void *ptrCurr;
+	struct GhostHeader * P32 gh;
+	void * P32 ptrStart; // gh->0x28
+	void * P32 ptrEnd;   // gh->0x28 + gh->size
+	void * P32 ptrCurr;
 
 	// 0x10
 	int unk10;
@@ -131,7 +131,7 @@ struct GhostTape
 	int constDEADC0ED;
 
 	// 0x264
-	struct GhostHeader *gh_again; // duplicate?
+	struct GhostHeader * P32 gh_again; // duplicate?
 
 	// 0x268 bytes large
 };

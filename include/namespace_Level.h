@@ -131,7 +131,7 @@ struct AnimTex
 	// 0x0
 	// pointer to IconGroup4 struct to be animated
 	// cycles through the entirety of ptrarray
-	int *ptrActiveTex;
+	int * P32 ptrActiveTex;
 
 	// 0x4
 	s16 numFrames;
@@ -493,8 +493,8 @@ struct OVert
 
 struct WaterVert
 {
-	struct LevVertex *v;
-	struct OVert *w;
+	struct LevVertex * P32 v;
+	struct OVert * P32 w;
 };
 
 // used for rain and snow particles
@@ -595,16 +595,16 @@ struct mesh_info
 	int unk1;
 
 	// 0xC
-	struct QuadBlock *ptrQuadBlockArray;
+	struct QuadBlock * P32 ptrQuadBlockArray;
 
 	// 0x10
-	struct LevVertex *ptrVertexArray;
+	struct LevVertex * P32 ptrVertexArray;
 
 	// 0x14
 	int unk2;
 
 	// 0x18
-	struct BSP *bspRoot;
+	struct BSP * P32 bspRoot;
 
 	// 0x1C
 	int numBspNodes;
@@ -695,10 +695,10 @@ struct ShortVertex
 struct Skybox
 {
 	int numVertex;
-	struct ShortVertex *ptrVertex;
+	struct ShortVertex * P32 ptrVertex;
 
 	s16 numFaces[NUM_SKYBOX_SEGMENTS];
-	struct SkyboxFace *ptrFaces[NUM_SKYBOX_SEGMENTS];
+	struct SkyboxFace * P32 ptrFaces[NUM_SKYBOX_SEGMENTS];
 
 	// struct SkyboxFace allFaces[0];
 };
@@ -707,9 +707,9 @@ struct Skybox
 struct LevTexLookup
 {
 	int numIcon;
-	struct Icon *firstIcon;
+	struct Icon * P32 firstIcon;
 	int numIconGroup;
-	struct IconGroup **firstIconGroupPtr;
+	struct IconGroup * P32 * P32 firstIconGroupPtr;
 };
 
 struct Level

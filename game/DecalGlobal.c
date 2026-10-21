@@ -43,7 +43,7 @@ void DecalGlobal_Clear(struct GameTracker *gGT)
 void DecalGlobal_Store(struct GameTracker *gGT, struct LevTexLookup *LTL)
 {
 	struct Icon *currIcon;
-	struct IconGroup **currGroup;
+	struct IconGroup * P32 *currGroup;
 
 	if (LTL == 0)
 	{
@@ -84,8 +84,8 @@ int *DecalGlobal_FindInLEV(struct Level *level, char *str)
 		return NULL;
 	}
 
-	struct IconGroup **curr = ltl->firstIconGroupPtr;
-	struct IconGroup **end = &ltl->firstIconGroupPtr[ltl->numIconGroup];
+	struct IconGroup * P32 *curr = ltl->firstIconGroupPtr;
+	struct IconGroup * P32 *end = &ltl->firstIconGroupPtr[ltl->numIconGroup];
 
 	for (; curr < end; curr++)
 	{
