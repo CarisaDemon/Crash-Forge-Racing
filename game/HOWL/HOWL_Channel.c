@@ -446,7 +446,7 @@ void Channel_ParseSongToChannels()
 					{
 						// call opcode from funcPtr array,
 						// this is OG until DATA is rewritten
-						(*data.opcodeFunc[opcode])(seq);
+						FN32(data.opcodeFunc[opcode])(seq);
 
 						// if reached end, quit
 						if ((seq->flags & 1) == 0)

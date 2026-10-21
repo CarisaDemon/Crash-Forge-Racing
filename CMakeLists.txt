@@ -117,6 +117,8 @@ if(CTR_WIN64)
     target_compile_options(ctr_native PRIVATE -fms-extensions)
     target_link_options(ctr_native PRIVATE -Wl,--image-base=0x10000000 -Wl,--disable-high-entropy-va -Wl,--disable-dynamicbase)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    # clang cannot emit P32 pointers in static initializers: see tools/clang_p32_launcher.py
+    set_target_properties(ctr_native PROPERTIES C_COMPILER_LAUNCHER "${Python3_EXECUTABLE};${CMAKE_SOURCE_DIR}/tools/clang_p32_launcher.py")
     add_custom_command(TARGET ctr_native POST_BUILD
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/pe_clear_laa.py $<TARGET_FILE:ctr_native>
         VERBATIM)
