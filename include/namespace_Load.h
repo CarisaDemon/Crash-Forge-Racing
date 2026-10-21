@@ -370,7 +370,7 @@ struct LoadQueueSlot
 	void (* P32 callbackFuncPtr)(struct LoadQueueSlot *);
 };
 
-#define LOAD_QUEUE_CALLBACK_SET_POINTER ((void (*)(struct LoadQueueSlot *)) - 2)
+#define LOAD_QUEUE_CALLBACK_SET_POINTER ((void (*)(struct LoadQueueSlot *))(uintptr_t)0xFFFFFFFEu) /* -2; 32-bit so it survives P32 slots */
 
 CTR_STATIC_ASSERT(sizeof(struct LoadQueueSlot) == 0x18);
 

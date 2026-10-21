@@ -146,7 +146,7 @@ void LOAD_DramFileCallback(struct LoadQueueSlot *lqs)
 
 #if defined(CTR_NATIVE)
 	// NOTE(aalhendi): CTR_NATIVE keeps host callback pointers and queue sentinels.
-	if ((callback != NULL) && (callback != LOAD_DramFileCallback) && (callback != (void (*)(struct LoadQueueSlot *))-1) &&
+	if ((callback != NULL) && (callback != LOAD_DramFileCallback) && (callback != (void (*)(struct LoadQueueSlot *))(uintptr_t)0xFFFFFFFFu) &&
 	    (callback != LOAD_QUEUE_CALLBACK_SET_POINTER))
 #else
 	if ((callback != NULL) && (((u32)(uintptr_t)callback & 0xff000000) == 0x80000000))
