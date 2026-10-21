@@ -32,6 +32,10 @@ struct NMS_Song
 {
     char label[160];
     char path[1024];
+    /* Optional per-song ownership. Normal packs inherit directory/samples
+     * from NMS_Pack; virtual custom-track songs keep their own bank here. */
+    char directory[1024];
+    int customSamples;
     int packIndex;
     int source;
     int target;
@@ -477,6 +481,62 @@ static void NMS_ScanRoot(const char *rel)
     }
     closedir(dir);
 }
+
+/* Expose the soundtrack already shipped inside the LRG2Pancho track mods as
+ * one selectable browser pack. Nothing is copied: each song keeps the track
+ * folder and its own custom-sample bank. The track itself still owns its
+ * default music through NativeCustomTracks, regardless of pack selection. */
+static void NMS_AddLRG2PanchoTrackPack(void)
+{
+    struct NMS_Pack *pack;
+    int packIndex;
+    int added=0;
+
+    NativeCustomTracks_EnsureScanned();
+    if(nmsPackCount>=NMS_MAX_PACKS) return;
+
+    packIndex=nmsPackCount;
+    pack=&nmsPacks[packIndex];
+    memset(pack,0,sizeof(*pack));
+    pack->source=NATIVE_MUSIC_SOURCE_CSEQ;
+    pack->target=-1;
+    snprintf(pack->slug,sizeof(pack->slug),"lrg2pancho_tracks");
+    snprintf(pack->title,sizeof(pack->title),"LRG2Pancho - Soundtrack");
+
+    for(int i=0;i<NativeCustomTracks_Count() && nmsSongCount<NMS_MAX_SONGS;i++)
+    {
+        const char *id=NativeCustomTracks_IdAt(i);
+        const char *name=NativeCustomTracks_Name(i);
+        const char *path=NativeCustomTracks_MusicPathAt(i);
+        const char *dir=NativeCustomTracks_DirectoryAt(i);
+        struct NMS_Song *song;
+
+        if(!id || SDL_strncasecmp(id,"lrg2_",5) ||
+           NativeCustomTracks_MusicKindAt(i)!=NATIVE_CUSTOM_TRACK_MUSIC_CSEQ ||
+           !name || !path || !dir || !NMS_ExistsFile(path))
+            continue;
+
+        song=&nmsSongs[nmsSongCount++];
+        memset(song,0,sizeof(*song));
+        song->source=NATIVE_MUSIC_SOURCE_CSEQ;
+        song->packIndex=packIndex;
+        song->target=-1;
+        song->customSamples=NativeCustomTracks_MusicSamplesAt(i);
+        snprintf(song->label,sizeof(song->label),"%s",name);
+        snprintf(song->path,sizeof(song->path),"%s",path);
+        snprintf(song->directory,sizeof(song->directory),"%s",dir);
+        ++pack->songCount;
+        ++added;
+    }
+
+    if(added)
+    {
+        ++nmsPackCount;
+        Platform_Log("[Music] virtual LRG2Pancho soundtrack: %d track songs\n",added);
+    }
+    else memset(pack,0,sizeof(*pack));
+}
+
 void NativeMusicSelection_Reload(void)
 {
     if (NativeSession_NoModsActive())
@@ -491,6 +551,7 @@ void NativeMusicSelection_Reload(void)
     memset(nmsSongs,0,sizeof(nmsSongs));
     NMS_ScanRoot("mods/music");
     NMS_ScanRoot("mods");
+    NMS_AddLRG2PanchoTrackPack();
     /* Support existing Toolkit imports without moving their files.
      * Older CSEQ bundles live in MUSIC_CUSTOM/<pack>/music.ini. */
     NMS_ScanRoot("MUSIC_CUSTOM");
@@ -815,6 +876,12 @@ const char *NativeMusicSelection_GetAvailablePackSongName(int choice)
     NativeMusicSelection_EnsureReady();
     if(choice<3 || choice>=3+nmsSongCount) return "";
     song=&nmsSongs[choice-3];
+
+    /* Virtual custom-track songs carry a real catalog label and their own
+     * directory/sample bank. Keep normal packs' existing filename display. */
+    if(song->directory[0])
+        return song->label;
+
     leaf=strrchr(song->path,'/');
     leaf=leaf ? leaf+1 : song->path;
     ext=strrchr(leaf,'.');
@@ -990,9 +1057,11 @@ int NativeMusicSelection_Resolve(int levelID,
     {
         const struct NMS_Pack *pack=&nmsPacks[song->packIndex];
         snprintf(out->path,sizeof(out->path),"%s",song->path);
-        snprintf(out->directory,sizeof(out->directory),"%s",pack->dir);
+        snprintf(out->directory,sizeof(out->directory),"%s",
+                 song->directory[0] ? song->directory : pack->dir);
         snprintf(out->pack,sizeof(out->pack),"%s",pack->slug);
-        out->customSamples=pack->samples;
+        out->customSamples=song->directory[0] ?
+                           song->customSamples : pack->samples;
     }
     return out->source;
 }

@@ -40,7 +40,7 @@ enum
 	NATIVE_HANGOUT_TERMINAL_LINE_STEP = 32,
 	NATIVE_HANGOUT_TERMINAL_TEXT_ROWS = 25,
 	NATIVE_HANGOUT_TERMINAL_TEXT_SCALE = 0x2800,
-	NATIVE_HANGOUT_RACE_TEST_COUNTDOWN_MS = 60000,
+	NATIVE_HANGOUT_RACE_TEST_COUNTDOWN_MS = 30000,
 	NATIVE_HANGOUT_RACE_TEST_ZERO_HOLD_MS = 1000,
 	/* Legacy prototype helper kept until the old renderer is removed. */
 	NATIVE_HANGOUT_TERMINAL_MAX_DIST = 0x1800,
@@ -391,6 +391,10 @@ void NativeHangout_RequestRaceTest(void)
 	NativeOnlineSfx_SetRaceWarpCountdown(
 		&s_hangoutOnlineSfx,
 		1);
+	/* The 30-second mark is itself one of the 10-second reminder beats. */
+	NativeHangout_PlayOnlineSfx(
+		NATIVE_ONLINE_SFX_MAP_PICK_REMINDER,
+		NULL);
 
 	s_hangoutRaceTestActive = 1;
 	s_hangoutRaceTestStartMs = now;
@@ -401,7 +405,7 @@ void NativeHangout_RequestRaceTest(void)
 		NativeHangout_Tick());
 	NativeHangout_ShowHudChat();
 	Platform_LogWarn(
-		"[HANGOUT RACE TEST] started 60s countdown -> Crash Cove (Ctrl+Alt+Shift+U)\n");
+		"[HANGOUT RACE TEST] started 30s countdown -> Crash Cove (Ctrl+Alt+Shift+U)\n");
 }
 
 static void NativeHangout_LoadRaceTestCrashCove(struct GameTracker *gGT)
@@ -480,7 +484,7 @@ static void NativeHangout_UpdateRaceTest(struct GameTracker *gGT)
 			return;
 		}
 
-		/* At zero, stop the 30-second reminder before updating the warp SFX so
+		/* At zero, stop the 10-second reminder before updating the warp SFX so
 		 * clktick2 can never overlap warpaway on the same instant. Start CTR's
 		 * real kart-warp animation immediately as the synchronized cue plays. */
 		NativeOnlineSfx_SetMapPickCountdown(
@@ -1043,17 +1047,18 @@ void NativeHangout_DisconnectPlayer(void)
 		"[HANGOUT DISCONNECT] P1 disconnected; kart hidden, engines stopped, freecam locked\n");
 }
 
-void NativeHangout_PrepareDisconnectedCustomization(void)
+void NativeHangout_PlayCustomizationDoneSfx(void)
 {
-	if (!NativeHangout_IsPlayerDisconnected())
+	if (!NativeHangout_IsActive() || NativeHangout_IsPlayerDisconnected())
 		return;
 
-	/* Character Select owns the camera while it is open. The disconnected
-	 * freecam resumes on cancel, or is permanently released on reconnect. */
-	Platform_SetDebugFreecamEnabled(0);
+	NativeHangout_PlayOnlineSfx(
+		NATIVE_ONLINE_SFX_CUSTOMIZATION_DONE,
+		NULL);
+	Platform_Log("[HANGOUT CUSTOMIZATION] connected-player finish sfx=magtran2.wav\n");
 }
 
-void NativeHangout_FinishDisconnectedCustomization(int apply)
+void NativeHangout_ConnectPlayer(void)
 {
 	struct GameTracker *gGT;
 	struct Driver *d;
@@ -1062,23 +1067,11 @@ void NativeHangout_FinishDisconnectedCustomization(int apply)
 		return;
 
 	gGT = sdata->gGT;
-	if (gGT == NULL || gGT->drivers[0] == NULL ||
-	    gGT->drivers[0]->instSelf == NULL)
+	if (gGT == NULL || sdata->Loading.stage != LOAD_IDLE ||
+	    gGT->drivers[0] == NULL || gGT->drivers[0]->instSelf == NULL)
 		return;
 
 	d = gGT->drivers[0];
-
-	if (!apply)
-	{
-		NativeHangout_KeepPlayerDisconnected(gGT);
-		Platform_SetDebugFreecamEnabled(1);
-		Platform_LogWarn(
-			"[HANGOUT DISCONNECT] customization cancelled; P1 remains disconnected\n");
-		return;
-	}
-
-	/* Reconnect the existing Driver instead of recreating the hub/session.
-	 * Personalization has already applied the selected loadout to this object. */
 	s_hangoutPlayerDisconnected = 0;
 	Platform_SetDebugFreecamEnabled(0);
 	d->instSelf->flags &= ~HIDE_MODEL;
@@ -1094,6 +1087,9 @@ void NativeHangout_FinishDisconnectedCustomization(int apply)
 	d->funcPtrs[DRIVER_FUNC_INIT] = VehPhysProc_Driving_Init;
 	VehBirth_SetConsts(d);
 
+	/* Reuse the current loadout exactly as-is and only move the existing
+	 * driver to a random Hangout portal. ChooseLocalSpawn also emits one of
+	 * the two randomized join sounds (gatwarp2/gatwarp3). */
 	s_hangoutSpawnApplied = 0;
 	NativeHangout_ChooseLocalSpawn(gGT);
 
@@ -1103,10 +1099,49 @@ void NativeHangout_FinishDisconnectedCustomization(int apply)
 	d->engineSoundPitchState = 0;
 	VehBirth_EngineAudio_AllPlayers();
 
-	NativeChat_AddSystem("PLAYER 1 RECONNECTED", NativeHangout_Tick());
+	NativeChat_AddSystem("PLAYER 1 CONNECTED", NativeHangout_Tick());
 	NativeHangout_ShowHudChat();
 	Platform_LogWarn(
-		"[HANGOUT DISCONNECT] P1 reconnected from customization at random portal\n");
+		"[HANGOUT CONNECT] P1 connected with current loadout at random portal\n");
+}
+
+void NativeHangout_PrepareDisconnectedCustomization(void)
+{
+	if (!NativeHangout_IsPlayerDisconnected())
+		return;
+
+	/* Character Select owns the camera while it is open. The disconnected
+	 * freecam resumes on cancel, or is permanently released on reconnect. */
+	Platform_SetDebugFreecamEnabled(0);
+}
+
+void NativeHangout_FinishDisconnectedCustomization(int apply)
+{
+	struct GameTracker *gGT;
+
+	if (!NativeHangout_IsPlayerDisconnected())
+		return;
+
+	gGT = sdata->gGT;
+	if (gGT == NULL || gGT->drivers[0] == NULL ||
+	    gGT->drivers[0]->instSelf == NULL)
+		return;
+
+	if (!apply)
+	{
+		NativeHangout_KeepPlayerDisconnected(gGT);
+		Platform_SetDebugFreecamEnabled(1);
+		Platform_LogWarn(
+			"[HANGOUT DISCONNECT] customization cancelled; P1 remains disconnected\n");
+		return;
+	}
+
+	/* Personalization has already applied the selected loadout to the same
+	 * Driver. Reuse the exact direct-connect path so test and customization
+	 * reconnects cannot drift apart. */
+	NativeHangout_ConnectPlayer();
+	Platform_LogWarn(
+		"[HANGOUT DISCONNECT] P1 reconnect requested from customization\n");
 }
 
 void NativeHangout_Update(struct GameTracker *gGT)

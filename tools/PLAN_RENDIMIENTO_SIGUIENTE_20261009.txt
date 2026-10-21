@@ -1,0 +1,53 @@
+CRASH FORGE: RACING - PROXIMA OPTIMIZACION - PLAN AISLADO
+Fecha: 2026-10-09
+ESTADO: SOLO PREPARACION. NO SE MODIFICO CODIGO DEL JUEGO NI SE COMPILO.
+
+BASELINE REPRODUCIBLE
+- Stress Oxide Station, ocho bots, misma build PGO.
+- 2026-10-09_01-29-55_v2.0.8 CACHE OFF: 144517 frames; 502.01 FPS; 1.9920 ms promedio, p95 3.671ms, p99 5.246ms; frames >5ms 1.306%.
+- Geometry 0.6921ms (DrawLevelOvr1P 0.6521ms), instances 0.4023ms, submit 0.4078ms, OT parse 0.3207ms, GPU 0.7432ms.
+- A/B cache projection: ON 497.96 FPS, OFF 502.01 FPS; NO activar la cache experimental por defecto.
+- Analizador ya creado: tools\compare_oxide_stress_20261009.py.
+
+HIPOTESIS Y PRIORIDADES
+1) GEOMETRIA DE PISTAS - PRIORIDAD 1:
+   game\MAIN\MainFrame_RenderFrame.c, RenderAllLevelGeometry() / DrawLevelOvr1P().
+   game\226\226_00_DrawLevelOvr1P.c, DrawLevelOvr1P() y sus manejadores.
+   Investigar perfil de despachos por categoria de quad (LOD, full dynamic, subdivisiones cercanas y clipping).
+   Localizar trabajo de proyeccion/GTE repetido por rango de cuadritos, pero sin habilitar cache de vertices descartada.
+   No cambiar frustum, threshold LOD, coordenadas PS1 ni clip record sin imagen comparativa.
+   Primer experimento: INSTRUMENTACION DE BAJO COSTO controlada con build TEST y macro, NO nueva poda grafica.
+2) INTERPRETACION GPU - PRIORIDAD 2:
+   platform\native_gpu.c, ParsePrimitivesLinkedList(), ParsePrimitive(), ParseTaglessPrimitive().
+   Medir cantidad/tipo de paquetes por fotograma, costo parsing de poligonos y cambios de estado.
+   Probar eliminar solo conversiones redundantes demostrables; conservar orden OT, alpha, transparencias y z-buffer.
+   NativeGpu_IsValidOTLink ya evita un segundo escaneo: NO reimplementar esa mejora.
+3) OBJETOS / PERSONAJES / RUEDAS - PRIORIDAD 3:
+   game\RenderBucket\RenderBucket_QueueExecute.c.
+   Ya tiene cache de proyeccion rigida y de decodificacion; medir tasa de reutilizacion antes de optimizar.
+   Mantener animacion independiente, offsets, ruedas custom, nclip y coordenadas subpixel.
+4) EFECTOS - SOLO DESPUES:
+   0.2911ms promedio en ultimo test, ya descendio considerablemente.
+
+PROTOCOLO DE APLICACION FUTURA
+A. Crear backup fisico de cada archivo por modificar en backups\perf_next_20261009, hashes SHA256 previos.
+B. Cambiar UNA sola region/rutina por iteracion en rama/copia experimental, no la instalacion principal.
+C. Compilar x86/32-bit con build separada, comprobar PE x86 y comprobar EXE valido.
+D. Test automatizado Oxide 8 bots con misma calidad/resolucion; comparar CPU ms, percentiles, drawcalls, triangulos y anomalías de log.
+E. Control visual obligatorio (camaras cerca/lejos, arboles, agua, kart, ruedas, sombras, HUD, presentacion, semaforo, ghost, stress).
+F. Si artefactos, mapa desaparecido, 1% lows empeoran claramente o no mejora sostenida: revertir.
+G. Dejar codigo principal y exe original intactos hasta validar.
+
+CONDICION DE BLOQUEO
+- Usuario quiere probar la build actual primero. No iniciar una prueba ni copiar exe a la instalacion sin autorización posterior.
+- En esta preparacion no se crean archivos de marker debug\perf.autorun ni se abre el juego.
+
+ACTUALIZACION DE OBJETIVO - 2026-10-09 (INSTRUCCION MAS RECIENTE)
+- META PRINCIPAL: 1000 FPS o mas en gameplay real, medidos con modo Unlimited (no limitarse a 200 FPS ni optimizar solo menues). Aspirar tambien a mayor margen en escenas simples.
+- 200 FPS es apenas el piso funcional del monitor, NO una meta satisfactoria de optimizacion.
+- BASE: Oxide 8 bots sin cache experimental = 502.01 FPS, 1.992ms/fotograma. Para 1000 FPS se necesita <= 1.000ms/fotograma, aproximadamente reducir a la mitad el tiempo total observado. Menus hasta ~2000 FPS, pero su carga no equivale a una carrera.
+- PRIORIDAD ARQUITECTONICA: investigar representacion nativa de geometria estatica reutilizable, quitar reconstruccion/traduccion PS1 por fotograma cuando sea seguro, y reducir costo de instancias, rasterizacion/estados y efectos. Perfilado antes de cada refactor; sin reducir distancia de vision ni calidad.
+- CONSERVAR compatibilidad: frustum/culling correctos, z-buffer/transparencias, HUD, fisicas independientes de FPS, rueda y modelos custom, pista Assembly Lane (no modificar como parte de esta optimizacion).
+- VALIDACION: medir TIME TRIAL y stress 8 bots en escenarios variados, incluyendo FPS promedio, percentiles de latencia y frames lentos, comparar triangulos, drawcalls, camaras y visuales. No declarar victoria si solo el menu pasa 1000.
+- ALCANCE: objetivo ambicioso, NO garantia tecnica de 1000 constantes en todas las situaciones; el refactor debe demostrar ganancias con mediciones reales sin regresiones.
+- ESTADO: SOLO ACTUALIZACION DE PLAN, NO se ha modificado juego, fuentes C ni binarios.

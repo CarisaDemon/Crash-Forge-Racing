@@ -9,6 +9,7 @@
 
 /* Reserved native RectMenu row ID. Retail language tables never index this
  * value; RECTMENU resolves it to the native localization key below. */
+#define NATIVE_HANGOUT_MENU_CONNECT_STRING 0x7ffc
 #define NATIVE_HANGOUT_MENU_DISCONNECT_STRING 0x7ffd
 #define NATIVE_HANGOUT_MENU_CUSTOMIZATION_STRING 0x7ffe
 
@@ -42,6 +43,8 @@ void NativeHangout_RequestCustomizationExitTransition(int apply);
 int NativeHangout_IsCustomizationTransitionActive(void);
 int NativeHangout_IsPlayerDisconnected(void);
 void NativeHangout_DisconnectPlayer(void);
+void NativeHangout_ConnectPlayer(void);
+void NativeHangout_PlayCustomizationDoneSfx(void);
 void NativeHangout_PrepareDisconnectedCustomization(void);
 void NativeHangout_FinishDisconnectedCustomization(int apply);
 int NativeHangout_ShouldHideGameplayHud(void);

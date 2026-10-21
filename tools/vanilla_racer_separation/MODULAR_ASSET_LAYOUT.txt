@@ -1,0 +1,57 @@
+Crash Forge Racing - Modular Racer Assets
+
+Legacy character mods stay unchanged.
+
+NEW BODY-ONLY CHARACTER
+assets/mods/racers/<character>/
+  character.ini
+  model.obj
+  model.mtl / textures
+  icon.png (optional)
+
+character.ini:
+  modular_body = true
+
+The character OBJ contains only the driver/body. Do not include the kart or wheel meshes.
+
+KART
+assets/mods/karts/<kart>/
+  kart.ini
+  model.obj
+  model.mtl / textures
+
+The kart OBJ should contain the kart body only.
+Optional [attachments] in kart.ini can define:
+  seat_x/y/z
+  wheel_fl_x/y/z
+  wheel_fr_x/y/z
+  wheel_rl_x/y/z
+  wheel_rr_x/y/z
+
+The kart owns the attachment geometry:
+- seat_x/y/z is a per-kart driver translation from the canonical CTR seat.
+  The selected character is moved to that seat; the character asset does not
+  need a kart-specific copy.
+- wheel_fl/fr/rl/rr are absolute wheel mount points for that kart.
+  The selected wheel set supplies the wheel appearance/mesh; the kart decides
+  where each wheel is placed.
+
+WHEELS
+assets/mods/wheels/<wheels>/
+  wheels.ini
+  model.obj
+  model.mtl / textures
+
+Use the established wheel object/group names:
+  wheel_fl
+  wheel_fr
+  wheel_rl
+  wheel_rr
+
+SELECTION
+  CHARACTER -> KART -> WHEELS -> READY
+
+For modular_body characters, the kart selector skips ORIGINAL because the body-only OBJ has no embedded kart.
+The wheels selector can still use ORIGINAL or a custom wheel set.
+
+Adventure / Boss / Cup / Arena story modes ignore free-form loadouts and retain original CTR combinations.

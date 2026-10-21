@@ -91,7 +91,7 @@ static uint32_t s_nativeCNKTornadoSteps[NATIVE_CNK_TORNADO_SOUND_COUNT];
 static u8 s_nativeCNKTornadoPlaying[NATIVE_CNK_TORNADO_SOUND_COUNT];
 static int s_nativeCNKTornadoPreloaded = 0;
 
-#define NATIVE_ONLINE_SFX_SOUND_COUNT 6
+#define NATIVE_ONLINE_SFX_SOUND_COUNT 8
 static struct NativeEnginePcm s_nativeOnlineSfxClips[NATIVE_ONLINE_SFX_SOUND_COUNT];
 static uint64_t s_nativeOnlineSfxPhases[NATIVE_ONLINE_SFX_SOUND_COUNT];
 static uint32_t s_nativeOnlineSfxSteps[NATIVE_ONLINE_SFX_SOUND_COUNT];
@@ -457,7 +457,9 @@ int NativeAudio_OnlineSfxPreload(void)
         "assets/audio/online_sfx/warpaway.wav",
         "assets/audio/online_sfx/clktick2.wav",
         "assets/audio/online_sfx/gatwarp2.wav",
-        "assets/audio/online_sfx/gatwarp3.wav"
+        "assets/audio/online_sfx/gatwarp3.wav",
+        "assets/audio/online_sfx/clktick3.wav",
+        "assets/audio/online_sfx/magtran2.wav"
     };
     struct NativeEnginePcm loaded[NATIVE_ONLINE_SFX_SOUND_COUNT] = {{0}};
     int ready = 0;
@@ -552,8 +554,13 @@ static void NativeEngine_MixOnlineSfxNoLock(int *mixL, int *mixR,
         }
 
         NativeEngine_ReadSample(clip, s_nativeOnlineSfxPhases[i], &l, &r);
+        /* Clock cues are short and have much lower RMS than the warp/join
+         * clips. Keep their original peaks but mix them slightly louder so
+         * they remain audible over Hangout music. Enum order: clktick2=3,
+         * clktick3=6. */
         gain = ((float)s_nativeEngineGlobalFxVolume / 255.0f) *
-               0.72f * clip->loudnessTrim;
+               ((i == 3 || i == 6) ? 1.00f : 0.72f) *
+               clip->loudnessTrim;
         *mixL += (int)((float)l * gain * ((float)masterL / 32768.0f));
         *mixR += (int)((float)r * gain * ((float)masterR / 32768.0f));
 

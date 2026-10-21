@@ -1,0 +1,46 @@
+TEAM BANDICOOT KART (CNK) - MANUAL PORT REFERENCE
+Date: 2026-10-01
+
+Source body:
+C:\Crash Team Racing\GameCube - Crash Nitro Kart - Characters in Karts - Coco Bandicoot\BandicootKartOnly(CNK).obj
+
+Source wheels:
+C:\Crash Team Racing\GameCube - Crash Nitro Kart - Characters in Karts - Coco Bandicoot\Bandicoot Kart Wheels.obj
+
+Runtime manual packs:
+assets/mods/karts/team_bandicoot_cnk/
+assets/mods/wheels/team_bandicoot_cnk/
+
+The body and wheel source were authored/aligned around local origin 0,0,0.
+
+Wheel authored centres:
+FL  ( 0.445110, 0.211952,  0.508538)
+FR  (-0.446058, 0.211952,  0.508538)
+RL  ( 0.445110, 0.211952, -0.502911)
+RR  (-0.446058, 0.211952, -0.502688)
+
+Initial CTR-local wheel mounts:
+FL  ( 110.41, 52.57,  126.14)
+FR  (-110.64, 52.57,  126.14)
+RL  ( 110.41, 52.57, -124.75)
+RR  (-110.64, 52.57, -124.69)
+
+Detected exhaust opening centres in the body OBJ:
++X tip ( 0.284768, 0.571709, -0.806881)
+-X tip (-0.284463, 0.571921, -0.807320)
+
+Initial CTR-local exhaust mounts:
+exhaust_0 (+X): ( 70.64, 141.81, -200.14)
+exhaust_1 (-X): (-70.56, 141.86, -200.25)
+
+Initial exhaust rotations (degrees):
+exhaust_0: X=-10.5 Y=-14.0 Z=0.0
+exhaust_1: X=-10.5 Y= 14.0 Z=0.0
+
+Seat starts at 0,0,0 for the first runtime test because the reference models
+were intentionally aligned to the same origin. Tune only after seeing a driver
+mounted in-game.
+
+These are geometry-derived starting values, not final visual QA values.
+After the first runtime test, tune seat/wheels/exhaust without changing the
+underlying format. Crash Forge builder should later emit this same format.

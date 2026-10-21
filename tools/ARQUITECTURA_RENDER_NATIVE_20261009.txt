@@ -1,0 +1,44 @@
+CRASH FORGE: RACING - MIGRACION DE GEOMETRIA PS1 -> NATIVE PC
+Fecha: 2026-10-09. ESTADO: DISEÑO DE REFACTOR, NO INTEGRADO.
+
+RUTA LEGACY CONFIRMADA
+MainFrame_RenderFrame.c (RenderAllLevelGeometry)
+  -> RenderLists_Init1P2P (BSP y listas visibles)
+  -> DrawLevelOvr1P() (11 buckets, GTE y OT primitivos PSX)
+  -> DrawOTag / native_gpu.c ParsePrimitivesLinkedList
+  -> GPUDrawSplit / Vertex Buffer
+  -> NativeRenderer_OpenGL.
+Los objetos custom emiten B3 nativos y no necesitan exactamente el mismo parse PS1.
+
+RUTAS PESADAS DETECTADAS EN PERFIL INSTRUMENTADO, X 1200 FRAMES
+role=3 DRAW_LEVEL_OVR1P_BUCKET_DYNAMIC_LIST suele dominar (ejemplo 0.257ms promedio).
+role=2 DRAW_LEVEL_OVR1P_BUCKET_DYNAMIC_RENDERED suele ser segundo (~0.126ms).
+role=7 DRAW_LEVEL_OVR1P_BUCKET_4X1_LIST (~0.125ms).
+La mezcla depende mucho de camara y tramo. Son tiempos de dispatcher que incluyen subrutinas.
+NO sumar una cuenta duplicada con el bucket global level_draw_ovr_ms sin distinguir anidaciones.
+
+PRIMERA MIGRACION REAL PROPUESTA
+1. Crear representacion de geometria de track en memoria nativa de vertices, triangulos e indices por QuadBlock.
+   Construir UNA VEZ al cargar nivel y REVALIDAR si recarga/cambia el mempack/mesh/levelID.
+   Preservar vertex colors, textura, UV, winding, draw order, flags de agua, alpha.
+2. En cada frame, mantener seleccion BSP, near clip y LOD igual al resultado visual actual.
+   Compilar subset visible a buffers de envio con transform/proyeccion nativa; NO perder precision subpixel ni culling.
+3. Mantener compatibilidad de rutas PS1 para agua animada, quadblock full dynamic, clipping cercano complejo y assets
+   no convertidos. Activar ruta nativa por flag/marker de TEST para rollback inmediato.
+4. Confirmar profundidad/transparencia y orden OT antes de intentar batching de draw calls entre estados.
+5. Medir tiempos con mismo stress Oxide, y comparar en Coco Park, vistas lejanas, agua, ghosts, semaforo y menus.
+6. Solo despues extender a 2P/3P/4P y pistas custom. Assembly Lane queda fuera del alcance de esta etapa.
+
+RESTRICCIONES
+- No disminuir distancia de vision ni degradar texturas/modelos.
+- No modificar fisicas ni delta-time.
+- Windows/x86 32-bit.
+- Siempre respaldos fisicos y build/test exe separado.
+- Meta ambiciosa >1000 FPS gameplay, NO usar menu como representativo.
+- Optimizacion que solo acelera FPS promedio pero produce huecos/occlusion: REVERTIR.
+
+HERRAMIENTAS CREADAS
+- tools/apply_render_architecture_probe_20261009.py
+- tools/summarize_level_bucket_profile_20261009.py
+- debug/level_bucket_profile.enable en el runtime de TEST habilita instrumentacion por bucket.
+- backups/render_architecture_probe_20261009/226_00_DrawLevelOvr1P_BEFORE.c

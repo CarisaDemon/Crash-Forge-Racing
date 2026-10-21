@@ -26,11 +26,12 @@ static int s_titleVoicePreviewDelay;
  * Keep a dedicated menu so retail Adventure can remain untouched. */
 static struct MenuRow s_hangoutPauseRows[] =
 {
-	{0x2, 4, 1, 0, 0},                                      /* RESUME        */
+	{0x2, 5, 1, 0, 0},                                      /* RESUME        */
 	{NATIVE_HANGOUT_MENU_CUSTOMIZATION_STRING, 0, 2, 1, 1}, /* CUSTOMIZATION */
 	{NATIVE_HANGOUT_MENU_DISCONNECT_STRING, 1, 3, 2, 2},    /* DISCONNECT P1 */
-	{0x3, 2, 4, 3, 3},                                      /* QUIT          */
-	{0xE, 3, 0, 4, 4},                                      /* OPTIONS       */
+	{NATIVE_HANGOUT_MENU_CONNECT_STRING, 2, 4, 3, 3},       /* CONNECT P1    */
+	{0x3, 3, 5, 4, 4},                                      /* QUIT          */
+	{0xE, 4, 0, 5, 5},                                      /* OPTIONS       */
 	{-1, 0, 0, 0, 0}
 };
 
@@ -4954,6 +4955,19 @@ void MainFreeze_MenuPtrDefault(struct RectMenu *menu)
 		RECTMENU_Hide(menu);
 		NativeHangout_SetMenuOpen(0);
 		NativeHangout_DisconnectPlayer();
+		gGT->cooldownFromUnpauseUntilPause = 5;
+		RECTMENU_ClearInput();
+		OtherFX_Play(1, 1);
+		return;
+	}
+
+	if (NativeHangout_IsActive() &&
+	    menu == &s_hangoutPauseMenu &&
+	    stringID == NATIVE_HANGOUT_MENU_CONNECT_STRING)
+	{
+		RECTMENU_Hide(menu);
+		NativeHangout_SetMenuOpen(0);
+		NativeHangout_ConnectPlayer();
 		gGT->cooldownFromUnpauseUntilPause = 5;
 		RECTMENU_ClearInput();
 		OtherFX_Play(1, 1);

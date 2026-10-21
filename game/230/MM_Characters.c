@@ -1391,6 +1391,14 @@ void MM_Characters_FinishHangoutCustomization(int apply)
 
 	NativeHangout_SetCustomizationOpen(0);
 	NativeHangout_SetMenuOpen(0);
+
+	/* A player who was already spawned gets the short customization-complete
+	 * cue. If customization is being used to reconnect a disconnected player,
+	 * skip magtran2 so the spawn/join cue (gatwarp2/gatwarp3) remains the only
+	 * connection sound. */
+	if (apply && !NativeHangout_IsPlayerDisconnected())
+		NativeHangout_PlayCustomizationDoneSfx();
+
 	NativeHangout_FinishDisconnectedCustomization(apply);
 
 	Platform_Log(

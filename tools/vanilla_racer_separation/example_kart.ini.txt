@@ -1,0 +1,38 @@
+[kart]
+name = Example Kart
+enabled = true
+
+[model]
+asset = model
+scale = 1.0
+offset_x = 0
+offset_y = 0
+offset_z = 0
+
+; Optional. Coordinates are CTR local/GTE model units.
+; seat_* is the per-kart DRIVER TRANSLATION from CTR's canonical seat.
+; The selected character (modular or safely-separated vanilla) moves by it.
+; If omitted, the character keeps the canonical CTR seat position.
+[attachments]
+seat_x = 0
+seat_y = 0
+seat_z = 0
+
+; wheel_* values are absolute wheel mount points owned by THIS kart.
+; Any selected wheel set is placed on these mounts.
+; Retail-like reference values:
+wheel_fl_x = 144
+wheel_fl_y = 64
+wheel_fl_z = 199
+
+wheel_fr_x = -144
+wheel_fr_y = 64
+wheel_fr_z = 199
+
+wheel_rl_x = 144
+wheel_rl_y = 64
+wheel_rl_z = -96
+
+wheel_rr_x = -144
+wheel_rr_y = 64
+wheel_rr_z = -96

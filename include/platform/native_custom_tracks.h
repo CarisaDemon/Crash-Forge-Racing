@@ -2,7 +2,9 @@
 #define CFR_NATIVE_CUSTOM_TRACKS_H
 
 /* Native LEV/VRM community tracks. Retail level IDs remain unchanged. */
-#define NATIVE_CUSTOM_TRACK_LIMIT 16
+/* 18 LRG2Pancho circuits plus community tracks. Keep this aligned with
+ * NATIVE_MUSIC_MAX_LEVELS (custom music slots start at 100). */
+#define NATIVE_CUSTOM_TRACK_LIMIT 64
 #define NATIVE_CUSTOM_TRACK_MUSIC_NONE 0
 #define NATIVE_CUSTOM_TRACK_MUSIC_OGG 1
 #define NATIVE_CUSTOM_TRACK_MUSIC_CSEQ 2
@@ -23,6 +25,10 @@ int NativeCustomTracks_IsActiveRace(void);
 /* Music is local to a custom track folder; no Crash Cove soundtrack fallback. */
 int NativeCustomTracks_MusicKindAt(int index);
 const char *NativeCustomTracks_MusicPathAt(int index);
+int NativeCustomTracks_MusicSamplesAt(int index);
+const char *NativeCustomTracks_DirectoryAt(int index);
+/* Current custom race title, or NULL outside an active custom race. */
+const char *NativeCustomTracks_ActiveName(void);
 int NativeCustomTracks_SelectedMusicKind(void);
 int NativeCustomTracks_SelectedMusicSamples(void);
 int NativeCustomTracks_SelectedMusicKey(void);

@@ -1,0 +1,12 @@
+; FUTURE character.ini integration example
+; The current build does NOT parse voice= yet.
+
+[character]
+name = Example Racer
+enabled = true
+fallback_retail = crash
+engine = balanced
+voice = voice_template_complete
+
+; fallback_retail remains useful even with a custom voice:
+; if a WAV is missing/invalid, that retail voice can be used safely.

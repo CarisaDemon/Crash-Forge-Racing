@@ -1,0 +1,6 @@
+# Crash Forge: Racing - Linux setup activation gate
+# State is deliberately DISABLED. No scheduled task or auto-start is registered.
+STAGE=NOT_READY
+# At E3, after E1/E2 prerequisites are checked, operator manually edits to:
+# STAGE=E3_APPROVED
+# Then operator explicitly runs Install-Linux-E3.ps1 in an elevated PowerShell.

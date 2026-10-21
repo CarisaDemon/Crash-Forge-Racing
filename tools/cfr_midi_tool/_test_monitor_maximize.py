@@ -1,0 +1,10 @@
+import gui
+app=gui.App()
+app.geometry("1200x800+2200+100")
+app.update_idletasks(); app.update()
+print("before", app.geometry())
+print("work", app._current_monitor_workarea())
+app._toggle_maximize()
+app.update_idletasks(); app.update()
+print("after", app.geometry())
+app.destroy()

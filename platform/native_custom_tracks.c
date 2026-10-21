@@ -476,6 +476,19 @@ const char *NativeCustomTracks_MusicPathAt(int index)
 {
     return index>=0&&index<s_nctCount?s_nctRecords[index].music:NULL;
 }
+int NativeCustomTracks_MusicSamplesAt(int index)
+{
+    return index>=0&&index<s_nctCount?s_nctRecords[index].musicSamples:0;
+}
+const char *NativeCustomTracks_DirectoryAt(int index)
+{
+    return index>=0&&index<s_nctCount?s_nctRecords[index].directory:NULL;
+}
+const char *NativeCustomTracks_ActiveName(void)
+{
+    return NativeCustomTracks_IsActiveRace() ?
+           s_nctRecords[s_nctSelected].name : NULL;
+}
 int NativeCustomTracks_SelectedMusicKind(void)
 {
     return NativeCustomTracks_IsSelected()?s_nctRecords[s_nctSelected].musicKind:0;

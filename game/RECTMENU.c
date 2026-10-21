@@ -8,6 +8,8 @@
 static char *RECTMENU_GetRowString(u16 stringIndex)
 {
 #if defined(CTR_NATIVE)
+	if ((stringIndex & 0x7fff) == NATIVE_HANGOUT_MENU_CONNECT_STRING)
+		return (char *)"CONNECT PLAYER 1";
 	if ((stringIndex & 0x7fff) == NATIVE_HANGOUT_MENU_DISCONNECT_STRING)
 		return (char *)"DISCONNECT PLAYER 1";
 	if ((stringIndex & 0x7fff) == NATIVE_HANGOUT_MENU_CUSTOMIZATION_STRING)

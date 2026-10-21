@@ -1,0 +1,23 @@
+[character]
+name = Example Driver
+enabled = true
+fallback_retail = crash
+engine = balanced
+
+; Body-only character. The OBJ must NOT contain a kart.
+; The character-select flow will require a registered kart when available.
+modular_body = true
+
+; Keep this true when wheels are selected separately through the loadout.
+; Legacy combined OBJ mods should keep their existing setting.
+has_wheels = true
+
+[model]
+asset = model
+scale = 1.0
+offset_x = 0
+offset_y = 0
+offset_z = 0
+
+[assets]
+; icon = icon.png
