@@ -164,9 +164,57 @@ static int NativeArg_IsVersion(const char *arg)
 
 
 
+#if defined(CTR_WIN64)
+// Win64 test builds: on a crash, write the exception and the unwound call stack (module+offset) to win64_crash.txt
+// next to the exe, so the faulting game function can be found even when the fault itself is inside a system DLL.
+static LONG WINAPI NativeWin64_CrashFilter(EXCEPTION_POINTERS *info)
+{
+	char path[MAX_PATH];
+	DWORD n = GetModuleFileNameA(NULL, path, MAX_PATH);
+	while ((n > 0) && (path[n - 1] != '\\') && (path[n - 1] != '/'))
+		n--;
+	if ((n == 0) || (n + 16 >= MAX_PATH))
+		return EXCEPTION_CONTINUE_SEARCH;
+	strcpy(path + n, "win64_crash.txt");
+	FILE *f = fopen(path, "w");
+	if (f == NULL)
+		return EXCEPTION_CONTINUE_SEARCH;
+	const EXCEPTION_RECORD *rec = info->ExceptionRecord;
+	fprintf(f, "exception=%08lx address=%p\n", (unsigned long)rec->ExceptionCode, rec->ExceptionAddress);
+	if (rec->NumberParameters >= 2)
+		fprintf(f, "access=%llu target=%016llx\n", (unsigned long long)rec->ExceptionInformation[0], (unsigned long long)rec->ExceptionInformation[1]);
+	CONTEXT ctx = *info->ContextRecord;
+	for (int i = 0; (i < 64) && (ctx.Rip != 0); i++)
+	{
+		HMODULE mod = NULL;
+		char name[MAX_PATH] = "?";
+		GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)(uintptr_t)ctx.Rip, &mod);
+		if (mod != NULL)
+			GetModuleFileNameA(mod, name, MAX_PATH);
+		const char *base = strrchr(name, '\\');
+		fprintf(f, "#%02d rip=%016llx %s+0x%llx\n", i, (unsigned long long)ctx.Rip, base ? base + 1 : name,
+		        (unsigned long long)(ctx.Rip - (DWORD64)(uintptr_t)mod));
+		DWORD64 imageBase = 0;
+		PRUNTIME_FUNCTION fn = RtlLookupFunctionEntry(ctx.Rip, &imageBase, NULL);
+		if (fn == NULL)
+		{
+			ctx.Rip = *(const DWORD64 *)(uintptr_t)ctx.Rsp; // leaf function: return address on top of the stack
+			ctx.Rsp += 8;
+			continue;
+		}
+		PVOID handlerData = NULL;
+		DWORD64 establisher = 0;
+		RtlVirtualUnwind(UNW_FLAG_NHANDLER, imageBase, ctx.Rip, fn, &ctx, &handlerData, &establisher, NULL);
+	}
+	fclose(f);
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+#endif
+
 int main(int argc, char *argv[])
 {
 #if defined(CTR_WIN64)
+	SetUnhandledExceptionFilter(NativeWin64_CrashFilter);
 	{
 		// P32 pointers keep only 32 bits: refuse to run if code, stack or heap ended up above 2 GB.
 		void *probe = malloc(64u << 20);
