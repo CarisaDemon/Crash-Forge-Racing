@@ -2,6 +2,7 @@
 
 #if defined(CTR_NATIVE)
 #include <platform/native_perf.h>
+#include <platform/native_custom_tracks.h>
 void BOTS_NativeAssignStressLoadout(int driverID);
 #endif
 
@@ -258,6 +259,44 @@ void MM_Title_MenuUpdate(void)
 					useOxide ? "OXIDE_STATION" :
 					(useCrashCove ? "CRASH_COVE" : "COCO_PARK"),
 					modCount);
+			}
+
+			{
+				/* Internal unattended test ONLY: debug/perf.players holds 2-4
+				 * (split screen, every human slot becomes an AI) and
+				 * debug/perf.customtrack a custom track id or slug, which
+				 * races in the Crash Cove slot like the track menu does. */
+				FILE *playersMarker = fopen("debug/perf.players", "rb");
+				FILE *customMarker = fopen("debug/perf.customtrack", "rb");
+				const int hasMarker = playersMarker != NULL || customMarker != NULL;
+
+				if (playersMarker != NULL)
+				{
+					const int players = fgetc(playersMarker) - '0';
+
+					fclose(playersMarker);
+					if (players >= 2 && players <= 4)
+					{
+						gGT->numPlyrCurrGame = (u8)players;
+						gGT->numPlyrNextGame = (u8)players;
+					}
+				}
+
+				if (customMarker != NULL)
+				{
+					char customId[128] = {0};
+
+					if (fgets(customId, sizeof(customId), customMarker) != NULL)
+						customId[strcspn(customId, "\r\n")] = 0;
+					fclose(customMarker);
+					NativeCustomTracks_EnsureScanned();
+					if (NativeCustomTracks_Select(NativeCustomTracks_FindId(customId)))
+						cutsceneLev = CRASH_COVE;
+				}
+
+				if (hasMarker)
+					Platform_Log("[PERF TEST] players=%d custom_track=%d level=%d\n",
+						gGT->numPlyrCurrGame, NativeCustomTracks_SelectedIndex(), cutsceneLev);
 			}
 			goto LAB_800abfc0;
 		}
