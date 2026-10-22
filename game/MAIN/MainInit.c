@@ -139,6 +139,73 @@ static void MainInit_InitVisMemBspListNodes(struct VisMem *visMem, struct mesh_i
 		}
 	}
 }
+
+// Custom LEVs only ship player 1's VisMem lists, but the 2P-4P paths of MainFrame and RenderFrame write and read the
+// lists of every player and crashed on NULL. Missing lists get heap buffers of the size MainFrame expects. They live
+// for the whole process, because a race can restart without reloading the LEV (mempack memory would be popped under
+// them), and a slot that still holds one of them is reused.
+static void *s_nativeVisMemFallback[4][5];
+static int s_nativeVisMemFallbackBytes[4][5];
+
+static void *MainInit_NativeVisMemFallback(void *current, int playerIndex, int listIndex, int bytes, int *created)
+{
+	void *buffer = s_nativeVisMemFallback[playerIndex][listIndex];
+
+	if (current != NULL && current != buffer)
+	{
+		return current;
+	}
+
+	if (bytes < 4)
+	{
+		bytes = 4;
+	}
+
+	if (bytes > s_nativeVisMemFallbackBytes[playerIndex][listIndex])
+	{
+		void *grown = realloc(buffer, (size_t)bytes);
+
+		if (grown == NULL)
+		{
+			return current;
+		}
+
+		s_nativeVisMemFallback[playerIndex][listIndex] = grown;
+		s_nativeVisMemFallbackBytes[playerIndex][listIndex] = bytes;
+		buffer = grown;
+	}
+
+	memset(buffer, 0, (size_t)bytes);
+	*created += (current == NULL);
+	return buffer;
+}
+
+static void MainInit_NativeFillMissingVisMem(struct GameTracker *gGT, struct VisMem *visMem)
+{
+	struct Level *level = gGT->level1;
+	struct mesh_info *mesh = level->ptr_mesh_info;
+
+	if (mesh == NULL)
+	{
+		return;
+	}
+
+	for (int i = 0; i < gGT->numPlyrCurrGame && i < 4; i++)
+	{
+		int created = 0;
+
+		visMem->visLeafList[i] = MainInit_NativeVisMemFallback(visMem->visLeafList[i], i, 0, ((mesh->numBspNodes + 0x1f) >> 5) << 2, &created);
+		visMem->visFaceList[i] = MainInit_NativeVisMemFallback(visMem->visFaceList[i], i, 1, ((mesh->numQuadBlock + 0x1f) >> 5) << 2, &created);
+		visMem->visOVertList[i] = MainInit_NativeVisMemFallback(visMem->visOVertList[i], i, 2, ((level->numWaterVertices + 0x1f) >> 5) << 2, &created);
+		visMem->visSCVertList[i] = MainInit_NativeVisMemFallback(visMem->visSCVertList[i], i, 3, ((level->numSCVert + 0x1f) >> 5) << 2, &created);
+		visMem->bspList[i] = MainInit_NativeVisMemFallback(visMem->bspList[i], i, 4, mesh->numBspNodes * (int)sizeof(struct VisMemBspListNode), &created);
+
+		if (created != 0)
+		{
+			Platform_Log("[CUSTOM 2P] player %d: %d missing VisMem lists created\n", i + 1, created);
+		}
+	}
+}
 #endif
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x8003af84-0x8003b008 for the retail path.
@@ -161,6 +228,7 @@ void MainInit_VisMem(struct GameTracker *gGT)
 	}
 
 #ifdef CTR_NATIVE
+	MainInit_NativeFillMissingVisMem(gGT, visMem);
 	MainInit_InitVisMemBspListNodes(visMem, gGT->level1->ptr_mesh_info);
 #endif
 }
