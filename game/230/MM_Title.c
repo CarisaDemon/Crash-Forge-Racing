@@ -29,9 +29,15 @@ void MM_Title_MenuUpdate(void)
 	if (D230.titleMenuState == TITLE_MENU_STATE_INTRO)
 	{
 		FILE *autorun = fopen("debug/perf.autorun", "rb");
-		if (autorun != NULL)
+#if defined(CTR_NATIVE)
+		const int stressAutostart = g_nativeStressAutostart;
+#else
+		const int stressAutostart = 0;
+#endif
+		if ((autorun != NULL) || stressAutostart)
 		{
-			fclose(autorun);
+			if (autorun != NULL)
+				fclose(autorun);
 			D230.titleIntroFrame = TITLE_INTRO_MENU_READY_FRAME;
 			D230.titleMenuTransitionFrame = 0;
 		}

@@ -414,11 +414,22 @@ void MM_MenuProc_Main(struct RectMenu *mainMenu)
 		if (!s_pgoAutorunChecked)
 		{
 			FILE *autorun = fopen("debug/perf.autorun", "rb");
+#if defined(CTR_NATIVE)
+			/* --stress-autostart (main.c) takes this same path: the normal menu route would reset
+			 * numPlyrNextGame to 1 right after MM_Title_MenuUpdate() and lose --stress-players. */
+			extern int g_nativeStressAutostart;
+			const int stressAutostart = g_nativeStressAutostart;
+#else
+			const int stressAutostart = 0;
+#endif
 			s_pgoAutorunChecked = 1;
-			if (autorun != NULL)
+			if ((autorun != NULL) || stressAutostart)
 			{
-				fclose(autorun);
-				remove("debug/perf.autorun");
+				if (autorun != NULL)
+				{
+					fclose(autorun);
+					remove("debug/perf.autorun");
+				}
 				NativePerf_SetStressTestActive(1);
 				gGT->demoCountdownTimer = TITLE_DEMO_IDLE_FRAMES;
 				D230.titleMenuState = TITLE_MENU_STATE_EXITING;
