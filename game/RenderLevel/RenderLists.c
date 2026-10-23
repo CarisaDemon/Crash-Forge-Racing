@@ -6,6 +6,13 @@ void NativeGTE_ActivatePresentationMatrix(const MATRIX *matrix);
 
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
 #include <platform/native_perf.h>
+
+/* The native camera culling below was built and validated for the 1P Stress Test benchmark (spectator camera).
+ * With 2-4 players the Stress Test keeps the retail culling, so split-screen tests draw like real split-screen races. */
+static int RenderLists_NativeStressCulling(void)
+{
+	return NativePerf_IsStressTestMeasuring() && (sdata->gGT != NULL) && (sdata->gGT->numPlyrCurrGame <= 1);
+}
 #endif
 
 enum RenderListsSlot1P2P
@@ -326,7 +333,7 @@ static int RenderLists_BoxPassesFrustum(struct PushBuffer *pb, const struct Boun
 	const struct PushBufferFrustumPlane *plane;
 
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
-	if (NativePerf_IsStressTestMeasuring())
+	if (RenderLists_NativeStressCulling())
 		return RenderLists_NativeBoxPassesCameraFrustum(pb, box);
 #endif
 
@@ -467,7 +474,7 @@ static void RenderLists_PushChild(struct BSP *bspRoot, const int *visLeafList, s
 
 	child = &bspRoot[((u16)childID) & BSP_CHILD_ID_INDEX_MASK];
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
-	if (NativePerf_IsStressTestMeasuring())
+	if (RenderLists_NativeStressCulling())
 	{
 		/* Use the real camera frustum for branch rejection too. This avoids
 		 * inheriting the PS1 push-buffer AABB, whose fixed/s16 far-corner bounds
@@ -501,7 +508,7 @@ static int RenderLists_Walk1P2P(struct BSP *bspRoot, const int *visLeafList, str
 	struct RenderListsScratchRecord *stackBase = CTR_SCRATCHPAD_PTR(struct RenderListsScratchRecord, RENDER_LISTS_STACK_OFFSET);
 	struct RenderListsScratchRecord *stackEnd = CTR_SCRATCHPAD_PTR(struct RenderListsScratchRecord, CTR_SCRATCHPAD_SIZE);
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
-	if (NativePerf_IsStressTestMeasuring())
+	if (RenderLists_NativeStressCulling())
 	{
 		stackBase = s_nativeStressRenderStack;
 		stackEnd = s_nativeStressRenderStack + NATIVE_STRESS_RENDER_STACK_CAPACITY;
@@ -518,7 +525,7 @@ static int RenderLists_Walk1P2P(struct BSP *bspRoot, const int *visLeafList, str
 	}
 
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
-	if (NativePerf_IsStressTestMeasuring())
+	if (RenderLists_NativeStressCulling())
 		RenderLists_NativePrepareCameraFrustum(pb);
 #endif
 
@@ -572,7 +579,7 @@ static int RenderLists_Walk3P4P(struct BSP *bspRoot, const int *visLeafList, str
 	struct RenderListsScratchRecord *stackBase = CTR_SCRATCHPAD_PTR(struct RenderListsScratchRecord, RENDER_LISTS_STACK_OFFSET);
 	struct RenderListsScratchRecord *stackEnd = CTR_SCRATCHPAD_PTR(struct RenderListsScratchRecord, CTR_SCRATCHPAD_SIZE);
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
-	if (NativePerf_IsStressTestMeasuring())
+	if (RenderLists_NativeStressCulling())
 	{
 		stackBase = s_nativeStressRenderStack;
 		stackEnd = s_nativeStressRenderStack + NATIVE_STRESS_RENDER_STACK_CAPACITY;
@@ -588,7 +595,7 @@ static int RenderLists_Walk3P4P(struct BSP *bspRoot, const int *visLeafList, str
 	}
 
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
-	if (NativePerf_IsStressTestMeasuring())
+	if (RenderLists_NativeStressCulling())
 		RenderLists_NativePrepareCameraFrustum(pb);
 #endif
 

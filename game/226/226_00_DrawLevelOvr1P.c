@@ -10262,7 +10262,8 @@ static int DrawLevelOvr1P_DrawBspListQuadBlocks(struct VisMemBspListNode *slot, 
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
     /* During manual 1P Oxide playtest retain the same conservative visibility
      * and bypass branch already validated by the automatic stress QA. */
-	const int nativeStressMeasuring = NativePerf_IsStressTestMeasuring() ||
+	// 1P only, like RenderLists_NativeStressCulling: split-screen Stress Tests keep the retail visibility path.
+	const int nativeStressMeasuring = (NativePerf_IsStressTestMeasuring() && (sdata->gGT->numPlyrCurrGame <= 1)) ||
         DrawLevelOvr1P_NativeGpuManualPlaytestAllowed();
 #endif
 
