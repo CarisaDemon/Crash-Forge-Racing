@@ -372,6 +372,7 @@ global_variable GLuint s_glOffscreenFramebuffer;
 internal int NativeRenderer_InitialiseGLContext(char *windowName, int fullscreen)
 {
 	SDL_WindowFlags windowFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+	int perfBackground = 0;
 
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
 	/* During unattended stress benchmarks leave the user's keyboard and
@@ -395,11 +396,24 @@ internal int NativeRenderer_InitialiseGLContext(char *windowName, int fullscreen
 				windowFlags |= SDL_WINDOW_NOT_FOCUSABLE;
 				Platform_Log("[PERF TEST] SDL window NOT_FOCUSABLE (no desktop input capture)\n");
 			}
+
+			{
+				/* Unattended run nobody watches: shown off every monitor,
+				 * out of the taskbar, still rendering (captures work). */
+				FILE *background = fopen("debug/perf.background", "rb");
+				if (background != NULL)
+				{
+					fclose(background);
+					perfBackground = 1;
+					windowFlags |= SDL_WINDOW_HIDDEN | SDL_WINDOW_UTILITY;
+					Platform_Log("[PERF TEST] background window (off-screen, no taskbar)\n");
+				}
+			}
 		}
 	}
 #endif
 
-	if (fullscreen)
+	if (fullscreen && !perfBackground)
 	{
 		windowFlags |= SDL_WINDOW_FULLSCREEN;
 	}
@@ -410,6 +424,12 @@ internal int NativeRenderer_InitialiseGLContext(char *windowName, int fullscreen
 	{
 		NATIVE_RENDERER_ERROR("Failed to initialise SDL window!\n");
 		return 0;
+	}
+
+	if (perfBackground)
+	{
+		SDL_SetWindowPosition(g_window, -30000, -30000);
+		SDL_ShowWindow(g_window);
 	}
 
 	int major_version = 3;
