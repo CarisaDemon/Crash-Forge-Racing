@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <signal.h>
 
 #if defined(_WIN32)
 #include <io.h>
@@ -209,12 +210,48 @@ static LONG WINAPI NativeWin64_CrashFilter(EXCEPTION_POINTERS *info)
 	fclose(f);
 	return EXCEPTION_CONTINUE_SEARCH;
 }
+
+// abort() and CRT invalid-parameter errors end the process with a fast fail (0xC0000409) that never reaches the
+// filter above: write their stack the same way. Codes: E0000001 = abort(), E0000002 = CRT invalid parameter.
+static void NativeWin64_CrashHere(DWORD code)
+{
+	CONTEXT ctx;
+	EXCEPTION_RECORD rec;
+	EXCEPTION_POINTERS info;
+	memset(&rec, 0, sizeof(rec));
+	RtlCaptureContext(&ctx);
+	rec.ExceptionCode = code;
+	rec.ExceptionAddress = (PVOID)(uintptr_t)ctx.Rip;
+	info.ExceptionRecord = &rec;
+	info.ContextRecord = &ctx;
+	NativeWin64_CrashFilter(&info);
+}
+
+static void NativeWin64_AbortSignal(int sig)
+{
+	(void)sig;
+	NativeWin64_CrashHere(0xE0000001u);
+}
+
+static void NativeWin64_InvalidParameter(const wchar_t *expression, const wchar_t *function, const wchar_t *file,
+                                         unsigned int line, uintptr_t reserved)
+{
+	(void)expression;
+	(void)function;
+	(void)file;
+	(void)line;
+	(void)reserved;
+	NativeWin64_CrashHere(0xE0000002u);
+	TerminateProcess(GetCurrentProcess(), 0xC0000409u);
+}
 #endif
 
 int main(int argc, char *argv[])
 {
 #if defined(CTR_WIN64)
 	SetUnhandledExceptionFilter(NativeWin64_CrashFilter);
+	signal(SIGABRT, NativeWin64_AbortSignal);
+	_set_invalid_parameter_handler(NativeWin64_InvalidParameter);
 	{
 		// P32 pointers keep only 32 bits: refuse to run if code, stack or heap ended up above 2 GB.
 		void *probe = malloc(64u << 20);
