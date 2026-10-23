@@ -4,6 +4,13 @@
 #include <platform/native_perf.h>
 #include <platform/native_custom_tracks.h>
 void BOTS_NativeAssignStressLoadout(int driverID);
+
+/* Stress Test split screen from the command line (main() fills them): --stress-players=2..4 and
+ * --stress-track=<custom track id or slug> win over the debug/perf.players and debug/perf.customtrack markers;
+ * --stress-autostart starts the test from the main menu (MM_Mods) like debug/perf.autorun. */
+int g_nativeStressPlayers;
+char g_nativeStressTrack[128];
+int g_nativeStressAutostart;
 #endif
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x800abcac-0x800ac178.
@@ -262,39 +269,48 @@ void MM_Title_MenuUpdate(void)
 			}
 
 			{
-				/* Internal unattended test ONLY: debug/perf.players holds 2-4
-				 * (split screen, every human slot becomes an AI) and
-				 * debug/perf.customtrack a custom track id or slug, which
-				 * races in the Crash Cove slot like the track menu does. */
+				/* Split-screen test: debug/perf.players holds 2-4 (every
+				 * human slot becomes an AI) and debug/perf.customtrack a
+				 * custom track id or slug, which races in the Crash Cove
+				 * slot like the track menu does. --stress-players and
+				 * --stress-track on the command line win over the markers. */
 				FILE *playersMarker = fopen("debug/perf.players", "rb");
 				FILE *customMarker = fopen("debug/perf.customtrack", "rb");
-				const int hasMarker = playersMarker != NULL || customMarker != NULL;
+				int players = 0;
+				char customId[128] = {0};
 
 				if (playersMarker != NULL)
 				{
-					const int players = fgetc(playersMarker) - '0';
-
+					players = fgetc(playersMarker) - '0';
 					fclose(playersMarker);
-					if (players >= 2 && players <= 4)
-					{
-						gGT->numPlyrCurrGame = (u8)players;
-						gGT->numPlyrNextGame = (u8)players;
-					}
 				}
 
 				if (customMarker != NULL)
 				{
-					char customId[128] = {0};
-
 					if (fgets(customId, sizeof(customId), customMarker) != NULL)
 						customId[strcspn(customId, "\r\n")] = 0;
 					fclose(customMarker);
+				}
+
+				if (g_nativeStressPlayers != 0)
+					players = g_nativeStressPlayers;
+				if (g_nativeStressTrack[0] != 0)
+					snprintf(customId, sizeof(customId), "%s", g_nativeStressTrack);
+
+				if (players >= 2 && players <= 4)
+				{
+					gGT->numPlyrCurrGame = (u8)players;
+					gGT->numPlyrNextGame = (u8)players;
+				}
+
+				if (customId[0] != 0)
+				{
 					NativeCustomTracks_EnsureScanned();
 					if (NativeCustomTracks_Select(NativeCustomTracks_FindId(customId)))
 						cutsceneLev = CRASH_COVE;
 				}
 
-				if (hasMarker)
+				if ((players != 0) || (customId[0] != 0))
 					Platform_Log("[PERF TEST] players=%d custom_track=%d level=%d\n",
 						gGT->numPlyrCurrGame, NativeCustomTracks_SelectedIndex(), cutsceneLev);
 			}

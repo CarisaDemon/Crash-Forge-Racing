@@ -2139,6 +2139,27 @@ void NativeRenderer_Clear(int x, int y, int w, int h, u8 r, u8 g, u8 b)
 		return;
 	}
 
+#if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
+	{
+		/* Diagnostic: debug/perf.magenta paints every PSX fill magenta, so holes in the level geometry show up
+		 * against it instead of looking like dark textures. Read once at the first clear. */
+		static int s_magentaClear = -1;
+		if (s_magentaClear < 0)
+		{
+			FILE *magenta = fopen("debug/perf.magenta", "rb");
+			s_magentaClear = (magenta != NULL);
+			if (magenta != NULL)
+				fclose(magenta);
+		}
+		if (s_magentaClear)
+		{
+			r = 255;
+			g = 0;
+			b = 255;
+		}
+	}
+#endif
+
 	int displayX = activeDispEnv.disp.x;
 	int displayY = activeDispEnv.disp.y;
 	int displayW = activeDispEnv.disp.w;

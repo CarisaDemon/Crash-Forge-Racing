@@ -2958,6 +2958,15 @@ int MM_Mods_UpdateMainMenu(struct RectMenu *mainMenu)
                     MM_Test_Start(mainMenu);
                     return 1;
                 }
+
+                /* Same one-shot start from the command line (main.c), without files or an unfocusable window. */
+                extern int g_nativeStressAutostart;
+                if (g_nativeStressAutostart)
+                {
+                    Platform_Log("[PERF TEST] --stress-autostart\n");
+                    MM_Test_Start(mainMenu);
+                    return 1;
+                }
             }
         }
 #endif

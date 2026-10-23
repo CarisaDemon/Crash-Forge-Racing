@@ -266,6 +266,16 @@ int main(int argc, char *argv[])
 #endif
 #if defined(CTR_NATIVE)
 	NativeSession_ConfigureFromArgs(argc, argv);
+	for (int argIndex = 1; argIndex < argc; argIndex++)
+	{
+		// Stress Test (MM_Title, MM_Mods): --stress-players=2..4 --stress-track=<custom track id> --stress-autostart
+		if (strncmp(argv[argIndex], "--stress-players=", 17) == 0)
+			g_nativeStressPlayers = atoi(argv[argIndex] + 17);
+		else if (strncmp(argv[argIndex], "--stress-track=", 15) == 0)
+			snprintf(g_nativeStressTrack, sizeof(g_nativeStressTrack), "%s", argv[argIndex] + 15);
+		else if (strcmp(argv[argIndex], "--stress-autostart") == 0)
+			g_nativeStressAutostart = 1;
+	}
 #endif
 
 	for (int argIndex = 1; argIndex < argc; argIndex++)
