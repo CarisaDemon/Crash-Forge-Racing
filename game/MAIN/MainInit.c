@@ -180,6 +180,57 @@ static void *MainInit_NativeVisMemFallback(void *current, int playerIndex, int l
 	return buffer;
 }
 
+// The level renderers append the quadblocks that need a finer pass to a per-player "rendered" list, with no bound
+// check. Retail gives each player 64 entries of sdata_static.quadBlocksRendered[0x100] in 2P-4P (256 in 1P), and the
+// gamepad system and the GameTracker follow that array: custom tracks with many near quads overran it, which dropped
+// quads from the previous player's view (black holes) and wrote over the gamepads (crashes). A pass appends each
+// quadblock at most once, so native lists hold one entry per quadblock plus the NULL terminator. Lists replaced by
+// bigger ones are not freed: the render lists of the frame in flight may still point at them.
+static struct QuadBlock * P32 *s_nativeRenderedLists[4];
+static int s_nativeRenderedListEntries;
+
+static void MainInit_NativeRenderedLists(struct GameTracker *gGT)
+{
+	struct mesh_info *mesh = gGT->level1->ptr_mesh_info;
+	int entries = (mesh != NULL) ? mesh->numQuadBlock + 1 : 0;
+
+	if (entries < 0x106)
+	{
+		entries = 0x106;
+	}
+
+	if (entries > s_nativeRenderedListEntries)
+	{
+		struct QuadBlock * P32 *lists[4];
+
+		for (int i = 0; i < 4; i++)
+		{
+			lists[i] = (struct QuadBlock * P32 *)calloc((size_t)entries, sizeof(*lists[i]));
+			if (lists[i] == NULL)
+			{
+				while (i-- > 0)
+				{
+					free(lists[i]);
+				}
+				return;
+			}
+		}
+
+		for (int i = 0; i < 4; i++)
+		{
+			s_nativeRenderedLists[i] = lists[i];
+		}
+		s_nativeRenderedListEntries = entries;
+		Platform_Log("[RENDERED LISTS] %d entries per player (retail: 64 per player in 2P-4P)\n", entries);
+	}
+
+	for (int i = 0; i < 4; i++)
+	{
+		data.ptrRenderedQuadblockDestination_forEachPlayer[i] = s_nativeRenderedLists[i];
+		data.ptrRenderedQuadblockDestination_again[i] = s_nativeRenderedLists[i];
+	}
+}
+
 static void MainInit_NativeFillMissingVisMem(struct GameTracker *gGT, struct VisMem *visMem)
 {
 	struct Level *level = gGT->level1;
@@ -213,6 +264,10 @@ void MainInit_VisMem(struct GameTracker *gGT)
 {
 	struct VisMem *visMem = gGT->level1->visMem;
 	gGT->visMem1 = visMem;
+
+#ifdef CTR_NATIVE
+	MainInit_NativeRenderedLists(gGT);
+#endif
 
 	if (visMem == NULL)
 	{

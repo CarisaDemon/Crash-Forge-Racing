@@ -8852,7 +8852,11 @@ static struct QuadBlock * P32 *DrawLevelOvr1P_GetRenderedOverflowBase(void)
 		return sDrawLevelOvr1P_RenderedOverflowBase;
 	}
 
+#if defined(CTR_NATIVE)
+	return (struct QuadBlock * P32 *)data.ptrRenderedQuadblockDestination_forEachPlayer[0];
+#else
 	return sdata_static.quadBlocksRendered;
+#endif
 }
 
 static struct QuadBlock * P32 *DrawLevelOvr1P_GetRenderedListCursor(void)
@@ -8869,6 +8873,22 @@ static void DrawLevelOvr1P_AppendRenderedQuadBlock(struct QuadBlock *block)
 		return;
 	}
 
+#if defined(CTR_NATIVE)
+	{
+		// Log each new high-water mark from 64 entries up, at powers of two (retail had 64 per player in 2P-4P).
+		static int s_renderedHighWater;
+		const int used = (int)(renderedList - DrawLevelOvr1P_GetRenderedOverflowBase()) + 1;
+
+		if (used > s_renderedHighWater)
+		{
+			s_renderedHighWater = used;
+			if ((used >= 64) && ((used & (used - 1)) == 0))
+			{
+				Platform_Log("[RENDERED LISTS] high-water %d quadblocks in one pass\n", used);
+			}
+		}
+	}
+#endif
 	*renderedList = block;
 	DrawLevelOvr1P_SetRenderedListCursor(renderedList + 1);
 }
@@ -11762,7 +11782,12 @@ void DrawLevelOvr1P(void *LevRenderList, struct PushBuffer *pb, struct BSP *bspL
 	}
 
 	DrawLevelOvr1P_SetClipRecordStart(data.PtrClipBuffer[0]);
+#if defined(CTR_NATIVE)
+	// The list CTR_ClearRenderLists_1P2P gives player 1 (MainInit_NativeRenderedLists sizes it for the level).
+	DrawLevelOvr1P_SetRenderedOverflowBase((struct QuadBlock * P32 *)data.ptrRenderedQuadblockDestination_forEachPlayer[0]);
+#else
 	DrawLevelOvr1P_SetRenderedOverflowBase(sdata_static.quadBlocksRendered);
+#endif
 	DrawLevelOvr1P_SetPrimReserveBias(0);
 	DrawLevelOvr1P_SetListHandlersSeedRenderedCursor(1);
 	Ovr226_800a0d20_SeedEntryScratchPointers(renderList, pb);
