@@ -393,12 +393,32 @@ int LOAD_GetBigfileIndex(u32 levelID, int lod, int fileIndexInGroup)
 }
 
 #if defined(CTR_NATIVE)
+#if defined(CTR_INTERNAL)
+// Diagnostic: debug/ultra_split.nofiles and debug/ultra_split.nodist switch off one half of PC ULTRA split screen.
+static int LOAD_NativeUltraSplitMarker(const char *path, int *cache)
+{
+	if (*cache < 0)
+	{
+		FILE *marker = fopen(path, "rb");
+		*cache = (marker != NULL);
+		if (marker != NULL)
+			fclose(marker);
+	}
+	return *cache;
+}
+#endif
+
 // PC ULTRA (CHARACTER DETAIL) with 2-4 players, outside menus and cutscenes: the level renderers use the 1P detail
 // distances (see DrawLevelOvr2P_SeedSharedHelperThresholdScratch, DrawLevelOvr1P_SetSplitGroundThresholdScratch).
 int LOAD_NativeUltraSplitScreen(void)
 {
 	struct GameTracker *gGT = sdata->gGT;
 
+#if defined(CTR_INTERNAL)
+	static int s_noDistances = -1;
+	if (LOAD_NativeUltraSplitMarker("debug/ultra_split.nodist", &s_noDistances))
+		return 0;
+#endif
 	return (Platform_GetCharacterDetailMode() == 3) && (gGT != NULL) && (gGT->numPlyrCurrGame >= 2) &&
 	       (gGT->numPlyrCurrGame <= 4) && ((gGT->gameMode1 & (MAIN_MENU | GAME_CUTSCENE)) == 0);
 }
@@ -409,6 +429,12 @@ int LOAD_NativeUltraSplitScreen(void)
 int LOAD_NativeTrackLOD(void)
 {
 	struct GameTracker *gGT = sdata->gGT;
+
+#if defined(CTR_INTERNAL)
+	static int s_noFiles = -1;
+	if (LOAD_NativeUltraSplitMarker("debug/ultra_split.nofiles", &s_noFiles))
+		return sdata->levelLOD;
+#endif
 
 	if ((Platform_GetCharacterDetailMode() == 3) && (gGT != NULL) && (gGT->levelID < NITRO_COURT) &&
 	    (sdata->levelLOD >= LOAD_LEVEL_LOD_2P) && (sdata->levelLOD <= LOAD_LEVEL_LOD_4P) &&
