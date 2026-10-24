@@ -907,6 +907,27 @@ void NativeRenderer_PcRenderCaptureHalfPPM(const char *path)
 }
 #endif
 
+#if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
+/* Diagnostic: debug/perf.vramdump writes the emulated PSX VRAM (1024x512, 16-bit) next to the level snapshot. */
+static void NativeRenderer_DumpVramIfRequested(void)
+{
+	extern u16 vram[VRAM_WIDTH * VRAM_HEIGHT];
+	FILE *marker = fopen("debug/perf.vramdump", "rb");
+	FILE *out;
+
+	if (marker == NULL)
+		return;
+	fclose(marker);
+	out = fopen("debug/level_pc_vram.bin", "wb");
+	if (out != NULL)
+	{
+		fwrite(vram, sizeof(u16), (size_t)VRAM_WIDTH * VRAM_HEIGHT, out);
+		fclose(out);
+		Platform_Log("[PC RENDER] VRAM dump debug/level_pc_vram.bin\n");
+	}
+}
+#endif
+
 void NativeRenderer_EndScene(void)
 {
 #if defined(CTR_NATIVE) && defined(CTR_PC_RENDER_QA)
@@ -918,7 +939,10 @@ void NativeRenderer_EndScene(void)
 	{
 		char path[128];
 		if (pcSnapshot==1)
+		{
 			NativeRenderer_CaptureGameViewportPPM("debug/level_pc_snapshot_before.ppm");
+			NativeRenderer_DumpVramIfRequested();
+		}
 		else
 		{
 			snprintf(path,sizeof(path),"debug/level_pc_series_before_%04d.ppm",pcSnapshot);
