@@ -9692,7 +9692,8 @@ static int DrawLevelOvr1P_DrawSplitGroundListABspList(struct VisMemBspListNode *
 {
 	DrawLevelOvr1P_SetSplitGroundThresholdScratch();
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
-	const int nativeStressMeasuring = NativePerf_IsStressTestMeasuring();
+	// 1P only, like RenderLists_NativeStressCulling (this 3P/4P bucket then always keeps the retail path).
+	const int nativeStressMeasuring = NativePerf_IsStressTestMeasuring() && (sdata->gGT->numPlyrCurrGame <= 1);
 #endif
 
 	while (slot != NULL)
