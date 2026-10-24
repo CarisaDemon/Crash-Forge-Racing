@@ -9633,8 +9633,11 @@ static void DrawLevelOvr1P_NativeUltraSplitDetailScratch(void)
 
 	DrawLevelOvr1P_RenderScratch()->textureLodDepthThreshold0 = 0x1800;
 	DrawLevelOvr1P_RenderScratch()->textureLodDepthThreshold1 = 0xc00;
-	DrawLevelOvr1P_RenderScratch()->topLevelNearDepthThreshold = 0x700;
-	DrawLevelOvr1P_RenderScratch()->recursiveNearDepthThreshold = 0x380;
+	if (LOAD_NativeUltraSplitNearDetail())
+	{
+		DrawLevelOvr1P_RenderScratch()->topLevelNearDepthThreshold = 0x700;
+		DrawLevelOvr1P_RenderScratch()->recursiveNearDepthThreshold = 0x380;
+	}
 }
 #endif
 

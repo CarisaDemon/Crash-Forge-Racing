@@ -1292,6 +1292,7 @@ int LOAD_GetBigfileIndex(u32 levelID, int lod, int fileIndexInGroup);
 #if defined(CTR_NATIVE)
 int LOAD_NativeUltraSplitScreen(void);
 int LOAD_NativeTrackLOD(void);
+int LOAD_NativeUltraSplitNearDetail(void);
 #endif
 void LOAD_HubSwapPtrs(struct GameTracker *gGT);
 void LOAD_GlobalModelPtrs_MPK(void);

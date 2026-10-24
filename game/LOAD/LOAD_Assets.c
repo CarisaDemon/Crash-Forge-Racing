@@ -1,4 +1,7 @@
 #include <common.h>
+#if defined(CTR_NATIVE)
+#include <platform/native_custom_tracks.h>
+#endif
 
 #if defined(CTR_NATIVE)
 static DriverModelExtraSlot s_nativeUltraFourthHiModel;
@@ -444,5 +447,19 @@ int LOAD_NativeTrackLOD(void)
 	}
 
 	return sdata->levelLOD;
+}
+
+// Also the 1P near subdivision distances? Not in 3P/4P races on the official 1P track files: there the 229 helper
+// tables produced broken UVs and missing walls (Oxide 4P, pasos 17-19). 2P, custom tracks and the retail 2P/4P files
+// were verified fine with them.
+int LOAD_NativeUltraSplitNearDetail(void)
+{
+	struct GameTracker *gGT = sdata->gGT;
+
+	if (!LOAD_NativeUltraSplitScreen())
+		return 0;
+	if (gGT->numPlyrCurrGame <= 2)
+		return 1;
+	return (LOAD_NativeTrackLOD() == sdata->levelLOD) || NativeCustomTracks_IsActiveRace();
 }
 #endif
