@@ -9623,6 +9623,21 @@ static int Ovr226_800a0ef4_DrawFullDynamicBspList(struct VisMemBspListNode *slot
 	return 1;
 }
 
+#if defined(CTR_NATIVE)
+// PC ULTRA split screen: the 2P-4P renderers use the 1P texture LOD and near subdivision distances (1P formulas at
+// distanceToScreen 0x100) instead of their shorter retail ones. depthScale (OT ordering) stays retail.
+static void DrawLevelOvr1P_NativeUltraSplitDetailScratch(void)
+{
+	if (!LOAD_NativeUltraSplitScreen())
+		return;
+
+	DrawLevelOvr1P_RenderScratch()->textureLodDepthThreshold0 = 0x1800;
+	DrawLevelOvr1P_RenderScratch()->textureLodDepthThreshold1 = 0xc00;
+	DrawLevelOvr1P_RenderScratch()->topLevelNearDepthThreshold = 0x700;
+	DrawLevelOvr1P_RenderScratch()->recursiveNearDepthThreshold = 0x380;
+}
+#endif
+
 static void DrawLevelOvr1P_SetSplitGroundThresholdScratch(void)
 {
 	DrawLevelOvr1P_RenderScratch()->depthScale = 0x780;
@@ -9630,6 +9645,9 @@ static void DrawLevelOvr1P_SetSplitGroundThresholdScratch(void)
 	DrawLevelOvr1P_RenderScratch()->textureLodDepthThreshold1 = 0x500;
 	DrawLevelOvr1P_RenderScratch()->topLevelNearDepthThreshold = 0x280;
 	DrawLevelOvr1P_RenderScratch()->recursiveNearDepthThreshold = 0x140;
+#if defined(CTR_NATIVE)
+	DrawLevelOvr1P_NativeUltraSplitDetailScratch();
+#endif
 }
 
 static int DrawLevelOvr1P_ProjectSplitGroundListALowGrid(struct LevVertex *vertices, const struct QuadBlock *block,

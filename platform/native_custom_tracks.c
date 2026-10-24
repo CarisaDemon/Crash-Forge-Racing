@@ -604,10 +604,10 @@ int NativeCustomTracks_OverrideKind(int loadType,int subfileIndex)
        gt->levelID!=CRASH_COVE || (gt->gameMode1 & (MAIN_MENU|ADVENTURE_ARENA)))
         return 0;
     if(loadType==LT_VRAM &&
-       subfileIndex==LOAD_GetBigfileIndex(CRASH_COVE,sdata->levelLOD,LVI_VRAM))
+       subfileIndex==LOAD_GetBigfileIndex(CRASH_COVE,LOAD_NativeTrackLOD(),LVI_VRAM))
         return 2;
     if(loadType==LT_GETADDR &&
-       subfileIndex==LOAD_GetBigfileIndex(CRASH_COVE,sdata->levelLOD,LVI_LEV))
+       subfileIndex==LOAD_GetBigfileIndex(CRASH_COVE,LOAD_NativeTrackLOD(),LVI_LEV))
         return 1;
     return 0;
 }

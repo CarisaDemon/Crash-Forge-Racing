@@ -391,3 +391,32 @@ int LOAD_GetBigfileIndex(u32 levelID, int lod, int fileIndexInGroup)
 
 	return BI_ADVENTUREHUB + (levelID - GEM_STONE_VALLEY) * LOAD_CUTSCENE_FILES_PER_LEVEL + fileIndexInGroup;
 }
+
+#if defined(CTR_NATIVE)
+// PC ULTRA (CHARACTER DETAIL) with 2-4 players, outside menus and cutscenes: the level renderers use the 1P detail
+// distances (see DrawLevelOvr2P_SeedSharedHelperThresholdScratch, DrawLevelOvr1P_SetSplitGroundThresholdScratch).
+int LOAD_NativeUltraSplitScreen(void)
+{
+	struct GameTracker *gGT = sdata->gGT;
+
+	return (Platform_GetCharacterDetailMode() == 3) && (gGT != NULL) && (gGT->numPlyrCurrGame >= 2) &&
+	       (gGT->numPlyrCurrGame <= 4) && ((gGT->gameMode1 & (MAIN_MENU | GAME_CUTSCENE)) == 0);
+}
+
+// LOD of the track files (VRM, LEV, PTR). PC ULTRA split-screen races load the 1P files: full geometry, scenery and
+// textures instead of the reduced 2P/4P versions. Battle arenas and every other mode keep the retail files, and the
+// driver MPK keeps using sdata->levelLOD.
+int LOAD_NativeTrackLOD(void)
+{
+	struct GameTracker *gGT = sdata->gGT;
+
+	if ((Platform_GetCharacterDetailMode() == 3) && (gGT != NULL) && (gGT->levelID < NITRO_COURT) &&
+	    (sdata->levelLOD >= LOAD_LEVEL_LOD_2P) && (sdata->levelLOD <= LOAD_LEVEL_LOD_4P) &&
+	    ((gGT->gameMode1 & (MAIN_MENU | ADVENTURE_ARENA | GAME_CUTSCENE | BATTLE_MODE)) == 0))
+	{
+		return LOAD_LEVEL_LOD_1P;
+	}
+
+	return sdata->levelLOD;
+}
+#endif

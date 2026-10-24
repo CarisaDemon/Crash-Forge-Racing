@@ -517,6 +517,11 @@ static int RenderLists_Walk1P2P(struct BSP *bspRoot, const int *visLeafList, str
 	struct RenderListsScratchRecord *stack = stackBase;
 	struct BSP *branch = bspRoot;
 	int lodDistanceThreshold = (numPlyr == 1) ? CTR_SCRATCHPAD_PTR(struct MainRenderLevelGeometryScratch, 0)->bspLodDistanceThreshold : 0x1540;
+#if defined(CTR_NATIVE)
+	// PC ULTRA split screen: 2P leaves switch to the far list at the 1P distance (0x100 * 0x1a), not at 0x1540.
+	if ((numPlyr != 1) && LOAD_NativeUltraSplitScreen())
+		lodDistanceThreshold = 0x1a00;
+#endif
 	int count = 0;
 
 	if (bspRoot == 0 || pb == 0)
