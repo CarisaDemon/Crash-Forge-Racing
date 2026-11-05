@@ -11,6 +11,8 @@ void BOTS_NativeAssignStressLoadout(int driverID);
 int g_nativeStressPlayers;
 char g_nativeStressTrack[128];
 int g_nativeStressAutostart;
+/* --stress-level=0..17: official race track for the Stress Test (custom --stress-track still wins). */
+int g_nativeStressLevel = -1;
 #endif
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x800abcac-0x800ac178.
@@ -272,6 +274,12 @@ void MM_Title_MenuUpdate(void)
 					useOxide ? "OXIDE_STATION" :
 					(useCrashCove ? "CRASH_COVE" : "COCO_PARK"),
 					modCount);
+			}
+
+			if ((g_nativeStressLevel >= DINGO_CANYON) && (g_nativeStressLevel < NITRO_COURT))
+			{
+				cutsceneLev = g_nativeStressLevel;
+				Platform_Log("[PERF TEST] --stress-level=%d\n", g_nativeStressLevel);
 			}
 
 			{

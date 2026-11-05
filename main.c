@@ -273,6 +273,8 @@ int main(int argc, char *argv[])
 			g_nativeStressPlayers = atoi(argv[argIndex] + 17);
 		else if (strncmp(argv[argIndex], "--stress-track=", 15) == 0)
 			snprintf(g_nativeStressTrack, sizeof(g_nativeStressTrack), "%s", argv[argIndex] + 15);
+		else if (strncmp(argv[argIndex], "--stress-level=", 15) == 0)
+			g_nativeStressLevel = atoi(argv[argIndex] + 15);
 		else if (strcmp(argv[argIndex], "--stress-autostart") == 0)
 			g_nativeStressAutostart = 1;
 	}
