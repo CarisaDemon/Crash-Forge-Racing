@@ -275,6 +275,12 @@ int main(int argc, char *argv[])
 			snprintf(g_nativeStressTrack, sizeof(g_nativeStressTrack), "%s", argv[argIndex] + 15);
 		else if (strncmp(argv[argIndex], "--stress-level=", 15) == 0)
 			g_nativeStressLevel = atoi(argv[argIndex] + 15);
+#if defined(CTR_INTERNAL)
+		else if (strcmp(argv[argIndex], "--test-background") == 0)
+			g_nativeTestBackground = 1;
+		else if (strncmp(argv[argIndex], "--test-exit-after-frames=", 25) == 0)
+			g_nativeTestExitFrames = atoi(argv[argIndex] + 25);
+#endif
 		else if (strcmp(argv[argIndex], "--stress-autostart") == 0)
 			g_nativeStressAutostart = 1;
 	}

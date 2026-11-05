@@ -411,6 +411,12 @@ internal int NativeRenderer_InitialiseGLContext(char *windowName, int fullscreen
 			}
 		}
 	}
+	if (g_nativeTestBackground && !perfBackground)
+	{
+		windowFlags |= SDL_WINDOW_NOT_FOCUSABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_UTILITY;
+		perfBackground = 1;
+		Platform_Log("[ATTRACT TEST] background window (off-screen, no focus, no taskbar)\n");
+	}
 #endif
 
 	if (fullscreen && !perfBackground)

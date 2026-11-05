@@ -14,6 +14,11 @@ static double s_nativeLoadingTimeCarryMS = 0.0;
 #include <platform/native_perf.h>
 #include <platform/native_replay_scheduler.h>
 #include <platform/native_savestate.h>
+
+/* Unattended attract-mode test (main.c): --test-background hides the window like perf.background and
+ * --test-exit-after-frames=N exits cleanly after N frames, logging every level change. */
+int g_nativeTestBackground;
+int g_nativeTestExitFrames;
 #endif
 
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
@@ -676,6 +681,23 @@ u32 main(void)
 				struct NativePerfFrameInfo perfFrameInfo = MainPerf_FrameInfo(gGT);
 
 				NativePerf_EndFrame(&perfFrameInfo);
+			}
+			if (g_nativeTestExitFrames > 0)
+			{
+				static int s_testFrames;
+				static int s_testLevel = -1;
+
+				if (gGT->levelID != s_testLevel)
+				{
+					s_testLevel = gGT->levelID;
+					Platform_Log("[ATTRACT TEST] frame %d level %d mode1=0x%08x demo=%d\n", s_testFrames, s_testLevel,
+						(unsigned int)gGT->gameMode1, (int)gGT->boolDemoMode);
+				}
+				if (++s_testFrames == g_nativeTestExitFrames)
+				{
+					Platform_Log("[ATTRACT TEST] %d frames done, requesting clean exit\n", s_testFrames);
+					Platform_RequestExit();
+				}
 			}
 #endif
 			break;
