@@ -307,8 +307,12 @@ void MainFrame_RenderFrame(struct GameTracker *gGT, struct GamepadSystem *gGamep
 #if defined(CTR_NATIVE)
 	/* The render queue snapshots instance matrices. Rebuild Hub turbo transforms
 	   from the interpolated kart BEFORE queueing, otherwise the flames render
-	   with the previous frame's logical transform. */
-	if (Platform_GetHighRefreshMode() && ((gGT->gameMode1 & ADVENTURE_ARENA) != 0))
+	   with the previous frame's logical transform.
+	   Same gate as retail turbo processing (RenderAllFlag0x40): loading clears RENDER_FLAG_EFFECT_BUCKETS on its
+	   first frame, while ADVENTURE_ARENA is already set and the finished race's turbos still sit in the bucket
+	   with their memory being reused by the incoming hub (x64 crash reading 0xFFFFFFFFFFFFFFFF). */
+	if (Platform_GetHighRefreshMode() && ((gGT->gameMode1 & ADVENTURE_ARENA) != 0) &&
+	    ((gGT->renderFlags & RENDER_FLAG_EFFECT_BUCKETS) != 0))
 	{
 		VehTurbo_VisualTransformBucket(gGT->threadBuckets[TURBO].thread);
 	}
