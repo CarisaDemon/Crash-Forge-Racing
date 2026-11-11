@@ -2263,6 +2263,105 @@ internal void Native_AdvanceHighRefreshFrameTarget(void)
 	}
 }
 
+#define NATIVE_MINIMIZED_FPS 30
+
+/* Menus, loading and pause never need more frames than the display can show. With "Unlimited" (or a fixed limit
+ * above the display) they rendered 650-780 FPS for a static screen, burning ~1.7 CPU cores and a third of the GPU.
+ * A minimized window shows nothing at all. Races keep the user's limit. */
+internal int Native_MenuLikeFrame(void)
+{
+	const struct GameTracker *gGT = (sdata != NULL) ? sdata->gGT : NULL;
+
+	if (gGT == NULL)
+		return 1;
+	if ((gGT->gameMode1 & (MAIN_MENU | LOADING)) != 0)
+		return 1;
+	if (sdata->Loading.stage != LOAD_IDLE)
+		return 1;
+	return sdata->ptrActiveMenu != NULL;
+}
+
+internal int Native_OptionalFrameCapFPS(void)
+{
+	const int target = (s_fpsLimitMode == PLATFORM_FPS_LIMIT_UNLIMITED) ? 0 : s_highRefreshTargetFPS;
+	int cap = 0;
+
+	if ((g_window != NULL) && ((SDL_GetWindowFlags(g_window) & SDL_WINDOW_MINIMIZED) != 0))
+	{
+		cap = NATIVE_MINIMIZED_FPS;
+	}
+	else if (Native_MenuLikeFrame())
+	{
+		cap = s_displayRefreshFPS;
+#if defined(CTR_INTERNAL)
+		{
+			static int s_optMenuFPS = -1;
+			if (s_optMenuFPS < 0)
+			{
+				FILE *f = fopen("debug/opt.menu_fps", "rb");
+				s_optMenuFPS = 0;
+				if (f != NULL)
+				{
+					int v = 0;
+					if ((fscanf(f, "%d", &v) == 1) && (v >= 20) && (v <= 1000))
+						s_optMenuFPS = v;
+					fclose(f);
+					Platform_Log("[FRAME CAP] debug/opt.menu_fps=%d\n", s_optMenuFPS);
+				}
+			}
+			if (s_optMenuFPS > 0)
+				cap = s_optMenuFPS;
+		}
+#endif
+	}
+
+	if (cap <= 0)
+		return 0;
+	if ((target > 0) && (target <= cap))
+		return 0;
+	return cap;
+}
+
+global_variable u64 s_frameCapNextCounter;
+global_variable int s_frameCapLoggedFPS;
+
+internal void Native_WaitFrameCap(u64 freq, u64 spinWindow, int fps)
+{
+	const u64 period = freq / (u64)fps;
+	u64 now = SDL_GetPerformanceCounter();
+
+	if (fps != s_frameCapLoggedFPS)
+	{
+		s_frameCapLoggedFPS = fps;
+		Platform_Log("[FRAME CAP] menu/load/pause/minimized cap: %d FPS\n", fps);
+	}
+
+	/* Never burst to catch up: a late frame rebases the schedule (same rule as the main pacer). */
+	if ((s_frameCapNextCounter == 0) || (now > s_frameCapNextCounter))
+		s_frameCapNextCounter = now;
+
+	while ((now = SDL_GetPerformanceCounter()) < s_frameCapNextCounter)
+	{
+		const u64 remaining = s_frameCapNextCounter - now;
+		u64 sleepMs;
+
+		Native_CatchUpDueVBlanks();
+		if (remaining <= spinWindow)
+		{
+			while (SDL_GetPerformanceCounter() < s_frameCapNextCounter)
+			{
+			}
+			break;
+		}
+		sleepMs = ((remaining - spinWindow) * 1000) / freq;
+		if (sleepMs > 0)
+			SDL_Delay((u32)sleepMs);
+	}
+
+	Native_CatchUpDueVBlanks();
+	s_frameCapNextCounter += period;
+}
+
 void Platform_WaitForHighRefreshFrame(void)
 {
 	const u64 freq = SDL_GetPerformanceFrequency();
@@ -2272,6 +2371,25 @@ void Platform_WaitForHighRefreshFrame(void)
 	if (!g_cfg_highRefreshPresentation || (freq == 0))
 	{
 		return;
+	}
+
+	{
+		const int capFPS = Native_OptionalFrameCapFPS();
+
+		if (capFPS > 0)
+		{
+			Native_WaitFrameCap(freq, spinWindow, capFPS);
+			/* The regular pacer starts a fresh schedule when the cap ends. */
+			s_nextHighRefreshFrameCounter = 0;
+			s_highRefreshFrameRemainder = 0;
+			return;
+		}
+		if (s_frameCapNextCounter != 0)
+		{
+			s_frameCapNextCounter = 0;
+			s_frameCapLoggedFPS = 0;
+			Platform_Log("[FRAME CAP] off (gameplay keeps the selected FPS limit)\n");
+		}
 	}
 
 	/* Unlimited is a true benchmark/stress mode: no wait against the physical

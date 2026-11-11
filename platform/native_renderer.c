@@ -598,6 +598,27 @@ internal void NativeRenderer_ApplySwapIntervalState(
 	bool setOk;
 	bool getOk;
 
+#if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
+	{
+		/* Measurement only: debug/opt.swap_interval (-1, 0 or 1) overrides the swap interval. */
+		static int s_optSwapInterval = -2;
+		if (s_optSwapInterval == -2)
+		{
+			FILE *f = fopen("debug/opt.swap_interval", "rb");
+			s_optSwapInterval = -3;
+			if (f != NULL)
+			{
+				int v = 0;
+				if ((fscanf(f, "%d", &v) == 1) && (v >= -1) && (v <= 1))
+					s_optSwapInterval = v;
+				fclose(f);
+			}
+		}
+		if (s_optSwapInterval >= -1)
+			swapInterval = s_optSwapInterval;
+	}
+#endif
+
 	/* Swap interval is GL-context state. Avoid crossing SDL/driver every frame,
 	 * but allow the watchdog/window reset path to force a fresh application. */
 	if (!force && (s_lastRequestedSwapInterval == swapInterval))
