@@ -1413,7 +1413,16 @@ void Platform_Init(const char *title, int width, int height)
 		                           "Could not open an OpenGL 3 window. Your graphics card or driver lacks OpenGL 3.0+: "
 		                           "please update your graphics driver. Remote desktop and virtual machines may not provide it."
 		                           NATIVE_STARTUP_DETAILS);
-		Platform_Shutdown();
+		/* There is no usable GL context: Platform_Shutdown would call GL functions that were never loaded (NULL).
+		 * Close only what exists. */
+		s_platformInitialized = 0;
+		if (g_window != NULL)
+		{
+			SDL_DestroyWindow(g_window);
+			g_window = NULL;
+		}
+		SDL_Quit();
+		Platform_LogShutdown();
 		exit(1);
 	}
 
