@@ -1329,6 +1329,31 @@ internal void Platform_HandleKey(int key, char down)
 #endif
 }
 
+/* Startup failures (no OpenGL 3: old driver, remote desktop or VM; no video; shaders the driver cannot build) used
+ * to return without a window and the game ran on until it crashed. Tell the player what is wrong, then exit. */
+#define NATIVE_STARTUP_DETAILS "\n\nDetalles / details: Crash Team Racing.log"
+internal void Native_FatalStartupMessage(const char *message)
+{
+	int quiet = 0;
+
+#if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
+	{
+		FILE *bench = fopen("debug/perf.autorun", "rb");
+		if (bench != NULL)
+		{
+			fclose(bench);
+			quiet = 1;
+		}
+		if (g_nativeTestBackground)
+			quiet = 1;
+	}
+#endif
+	Platform_LogError("[CTR Native] FATAL: %s\n", message);
+	Platform_LogFlush();
+	if (!quiet)
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Crash Forge Racing", message, NULL);
+}
+
 void Platform_Init(const char *title, int width, int height)
 {
 	char windowName[128];
@@ -1371,8 +1396,10 @@ void Platform_Init(const char *title, int width, int height)
 	if (SDL_Init(SDL_INIT_VIDEO) == 0)
 	{
 		Platform_LogError("[CTR Native] Failed to initialise SDL\n");
+		Native_FatalStartupMessage("No se pudo iniciar el video.\n"
+		                           "Could not start video output." NATIVE_STARTUP_DETAILS);
 		Platform_LogShutdown();
-		return;
+		exit(1);
 	}
 
 	s_platformInitialized = 1;
@@ -1380,15 +1407,24 @@ void Platform_Init(const char *title, int width, int height)
 	if (!NativeRenderer_InitialiseRender(windowName, width, height, s_nativeUserSettings.fullscreen))
 	{
 		Platform_LogError("[CTR Native] Failed to initialise window\n");
+		Native_FatalStartupMessage("No se pudo abrir la ventana con OpenGL 3.\n"
+		                           "La placa de video o su driver no tiene OpenGL 3.0 o superior: actualiza el driver de video "
+		                           "(Intel, AMD o NVIDIA). En escritorio remoto o maquina virtual puede no estar disponible.\n\n"
+		                           "Could not open an OpenGL 3 window. Your graphics card or driver lacks OpenGL 3.0+: "
+		                           "please update your graphics driver. Remote desktop and virtual machines may not provide it."
+		                           NATIVE_STARTUP_DETAILS);
 		Platform_Shutdown();
-		return;
+		exit(1);
 	}
 
 	if (!NativeRenderer_InitialisePSX())
 	{
 		Platform_LogError("[CTR Native] Failed to initialise PSX renderer state\n");
+		Native_FatalStartupMessage("El driver de video no pudo preparar los graficos del juego. Actualiza el driver de video.\n\n"
+		                           "The graphics driver could not build the game's shaders. Please update your graphics driver."
+		                           NATIVE_STARTUP_DETAILS);
 		Platform_Shutdown();
-		return;
+		exit(1);
 	}
 
 	NativeRenderer_SetDisplayAspectSize(

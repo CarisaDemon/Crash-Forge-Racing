@@ -1343,8 +1343,8 @@ internal int NativeRenderer_Shader_CheckProgramStatus(GLuint program);
 internal ShaderID NativeRenderer_Shader_Compile(const char *source, bool isPsxShader);
 internal void NativeRenderer_GenerateCommonTextures(void);
 internal TextureID NativeRenderer_CreateRGBATexture(int width, int height, u8 *data);
-internal void NativeRenderer_CompilePSXShader(GTEShader *sh, const char *source);
-internal void NativeRenderer_InitialisePSXShaders(void);
+internal int NativeRenderer_CompilePSXShader(GTEShader *sh, const char *source);
+internal int NativeRenderer_InitialisePSXShaders(void);
 internal void NativeRenderer_InitRG8LUT(void);
 internal void NativeRenderer_Ortho2D(float left, float right, float bottom, float top, float znear, float zfar);
 internal void NativeRenderer_SetShader(const ShaderID shader);
@@ -1600,7 +1600,6 @@ internal int NativeRenderer_Shader_CheckShaderStatus(GLuint shader)
 	if (info[0] && strlen(info) > 8)
 	{
 		NATIVE_RENDERER_ERROR("%s\n", info);
-		assert(0);
 	}
 
 	return 0;
@@ -1622,11 +1621,14 @@ internal int NativeRenderer_Shader_CheckProgramStatus(GLuint program)
 	if (info[0] && strlen(info) > 8)
 	{
 		NATIVE_RENDERER_ERROR("%s\n", info);
-		assert(0);
 	}
 
 	return 0;
 }
+
+#if defined(CTR_INTERNAL)
+global_variable int s_testFailDualSourceShader; /* debug/opt.fail_dualsource_shader (paso 27 test) */
+#endif
 
 internal ShaderID NativeRenderer_Shader_Compile(const char *source, bool isPsxShader)
 {
@@ -1675,6 +1677,7 @@ internal ShaderID NativeRenderer_Shader_Compile(const char *source, bool isPsxSh
 	const int fs_list_cnt = isPsxShader ? 5 : 3;
 
 	GLuint program = glCreateProgram();
+	int built = 1;
 
 	{
 		GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -1684,6 +1687,7 @@ internal ShaderID NativeRenderer_Shader_Compile(const char *source, bool isPsxSh
 		if (NativeRenderer_Shader_CheckShaderStatus(vertexShader) == 0)
 		{
 			NATIVE_RENDERER_ERROR("Failed to compile Vertex Shader!\n");
+			built = 0;
 		}
 
 		glAttachShader(program, vertexShader);
@@ -1698,6 +1702,7 @@ internal ShaderID NativeRenderer_Shader_Compile(const char *source, bool isPsxSh
 		if (NativeRenderer_Shader_CheckShaderStatus(fragmentShader) == 0)
 		{
 			NATIVE_RENDERER_ERROR("Failed to compile Fragment Shader!\n");
+			built = 0;
 		}
 
 		glAttachShader(program, fragmentShader);
@@ -1722,6 +1727,19 @@ internal ShaderID NativeRenderer_Shader_Compile(const char *source, bool isPsxSh
 	if (NativeRenderer_Shader_CheckProgramStatus(program) == 0)
 	{
 		NATIVE_RENDERER_ERROR("Failed to link Shader!\n");
+		built = 0;
+	}
+#if defined(CTR_INTERNAL)
+	if (isPsxShader && s_dualSourceBlendSupported && s_testFailDualSourceShader)
+	{
+		NATIVE_RENDERER_ERROR("debug/opt.fail_dualsource_shader: treating the dual-source PSX shader as failed\n");
+		built = 0;
+	}
+#endif
+	if (!built)
+	{
+		glDeleteProgram(program);
+		return 0;
 	}
 
 	GLint textureSampler = 0;
@@ -1804,9 +1822,11 @@ void NativeRenderer_ReleaseImageTexture(TextureID texture)
 	s_lastBoundTexture = (TextureID)-1;
 }
 
-internal void NativeRenderer_CompilePSXShader(GTEShader *sh, const char *source)
+internal int NativeRenderer_CompilePSXShader(GTEShader *sh, const char *source)
 {
 	sh->shader = NativeRenderer_Shader_Compile(source, true);
+	if (sh->shader == 0)
+		return 0;
 
 	sh->bilinearFilterLoc = glGetUniformLocation(sh->shader, "bilinearFilter");
 	sh->projectionLoc = glGetUniformLocation(sh->shader, "Projection");
@@ -1816,14 +1836,42 @@ internal void NativeRenderer_CompilePSXShader(GTEShader *sh, const char *source)
 	sh->psxSemiTransPassLoc = glGetUniformLocation(sh->shader, "psxSemiTransPass");
 	sh->psxDrawMaskSetLoc = glGetUniformLocation(sh->shader, "psxDrawMaskSet");
 	sh->psxTextureOutputStpLoc = glGetUniformLocation(sh->shader, "psxTextureOutputStp");
+	return 1;
 }
 
-internal void NativeRenderer_InitialisePSXShaders(void)
+internal int NativeRenderer_InitialisePSXShaders(void)
 {
-	NativeRenderer_CompilePSXShader(&s_gteShader4, gte_shader_4);
-	NativeRenderer_CompilePSXShader(&s_gteShader8, gte_shader_8);
-	NativeRenderer_CompilePSXShader(&s_gteShader16, gte_shader_16);
-	NativeRenderer_CompilePSXShader(&s_gteShader32Rgba, gte_shader_32_rgba);
+#if defined(CTR_INTERNAL)
+	{
+		FILE *marker = fopen("debug/opt.fail_dualsource_shader", "rb");
+		s_testFailDualSourceShader = (marker != NULL);
+		if (marker != NULL)
+			fclose(marker);
+	}
+#endif
+	for (;;)
+	{
+		int ok = NativeRenderer_CompilePSXShader(&s_gteShader4, gte_shader_4);
+		ok &= NativeRenderer_CompilePSXShader(&s_gteShader8, gte_shader_8);
+		ok &= NativeRenderer_CompilePSXShader(&s_gteShader16, gte_shader_16);
+		ok &= NativeRenderer_CompilePSXShader(&s_gteShader32Rgba, gte_shader_32_rgba);
+		if (ok)
+			return 1;
+
+		glDeleteProgram(s_gteShader4.shader);
+		glDeleteProgram(s_gteShader8.shader);
+		glDeleteProgram(s_gteShader16.shader);
+		glDeleteProgram(s_gteShader32Rgba.shader);
+		s_gteShader4.shader = s_gteShader8.shader = s_gteShader16.shader = s_gteShader32Rgba.shader = 0;
+		if (!s_dualSourceBlendSupported)
+			return 0;
+
+		/* Some drivers expose dual-source blending but cannot build these shaders with it: use the two-pass path
+		 * (same as compatibility mode) now, and remember it for the next starts. */
+		s_dualSourceBlendSupported = 0;
+		NativeRenderer_GLCompatWriteSafe("PSX shaders failed to build with dual-source blending");
+		NATIVE_RENDERER_LOG("[GL COMPAT] PSX shaders failed with dual-source blending: rebuilt with the two-pass path\n");
+	}
 }
 
 internal void NativeRenderer_InitRG8LUT(void)
@@ -1848,7 +1896,11 @@ int NativeRenderer_InitialisePSX(void)
 	SDL_memset(vram, 0, VRAM_WIDTH * VRAM_HEIGHT * sizeof(u16));
 	NativeRenderer_InitRG8LUT();
 	NativeRenderer_GenerateCommonTextures();
-	NativeRenderer_InitialisePSXShaders();
+	if (!NativeRenderer_InitialisePSXShaders())
+	{
+		NATIVE_RENDERER_ERROR("Failed to build the PSX shaders\n");
+		return 0;
+	}
 
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_STENCIL_TEST);
