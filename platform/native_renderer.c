@@ -460,11 +460,107 @@ internal int NativeRenderer_InitialiseGLContext(char *windowName, int fullscreen
 
 	if (minor_version == -1)
 	{
+		/* Old drivers may only create GL 3.0/3.1 without the core profile bit (profiles exist from 3.2 on). */
+		for (minor_version = 1; minor_version >= 0; minor_version--)
+		{
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, minor_version);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, 0);
+			if (SDL_GL_CreateContext(g_window))
+			{
+				NATIVE_RENDERER_LOG("[GL COMPAT] OpenGL 3.%d context without core profile\n", minor_version);
+				break;
+			}
+		}
+	}
+
+	if (minor_version == -1)
+	{
 		NATIVE_RENDERER_ERROR("Failed to initialise - OpenGL 3.x is not supported. Please update video drivers.\n");
 		return 0;
 	}
 
 	return 1;
+}
+
+/* OpenGL compatibility safety net (see paso 25). Files live next to ctr_settings.cfg (working directory). */
+#define NATIVE_GL_COMPAT_FILE    "ctr_gl_compat.cfg"
+#define NATIVE_GL_INIT_LOCK_FILE "ctr_gl_init.lock"
+int g_nativeGLSafeArg; /* --gl-safe (main.c) */
+global_variable int s_glCompatSafeMode;
+global_variable int s_glInitLockActive;
+
+internal void NativeRenderer_GLCompatWriteSafe(const char *reason)
+{
+	FILE *f = fopen(NATIVE_GL_COMPAT_FILE, "wb");
+
+	if (f == NULL)
+		return;
+	fprintf(f, "safe=1\n# Crash Forge Racing: OpenGL compatibility mode (%s).\n", reason);
+	fprintf(f, "# Delete this file to try the normal OpenGL path again.\n");
+	fclose(f);
+}
+
+internal const char *NativeRenderer_GLCompatSafeReason(const char *vendor, const char *versionStr)
+{
+	const char *env = SDL_getenv("CFR_GL_SAFE");
+	FILE *f;
+
+	if (g_nativeGLSafeArg)
+		return "--gl-safe";
+	if ((env != NULL) && (env[0] == '1'))
+		return "CFR_GL_SAFE=1";
+
+	f = fopen(NATIVE_GL_COMPAT_FILE, "rb");
+	if (f != NULL)
+	{
+		char line[128];
+		int safe = 0;
+
+		while (fgets(line, sizeof(line), f) != NULL)
+		{
+			if (sscanf(line, "safe=%d", &safe) == 1)
+				break;
+		}
+		fclose(f);
+		if (safe)
+			return NATIVE_GL_COMPAT_FILE " safe=1";
+	}
+
+	f = fopen(NATIVE_GL_INIT_LOCK_FILE, "rb");
+	if (f != NULL)
+	{
+		fclose(f);
+		NativeRenderer_GLCompatWriteSafe("previous start crashed while preparing OpenGL");
+		return "previous start crashed while preparing OpenGL";
+	}
+
+	/* Intel Gen7 Windows drivers (ig7icd/ig75icd, "Build 10.18.x": Bay Trail, Ivy Bridge, Haswell) crash inside
+	 * glBindFragDataLocationIndexed/glLinkProgram for the dual-source blend shader. */
+	if ((vendor != NULL) && (strstr(vendor, "Intel") != NULL) &&
+	    (versionStr != NULL) && (strstr(versionStr, "Build 10.18.") != NULL))
+		return "Intel Gen7 driver 10.18.x";
+
+	return NULL;
+}
+
+internal void NativeRenderer_GLInitLockCreate(void)
+{
+	FILE *f = fopen(NATIVE_GL_INIT_LOCK_FILE, "wb");
+
+	if (f == NULL)
+		return;
+	fputs("Crash Forge Racing is preparing OpenGL. If this file remains, the next start uses compatibility mode.\n", f);
+	fclose(f);
+	s_glInitLockActive = 1;
+}
+
+internal void NativeRenderer_GLInitLockRelease(void)
+{
+	if (!s_glInitLockActive)
+		return;
+	s_glInitLockActive = 0;
+	remove(NATIVE_GL_INIT_LOCK_FILE);
 }
 
 internal int NativeRenderer_InitialiseGLExt(void)
@@ -486,6 +582,15 @@ internal int NativeRenderer_InitialiseGLExt(void)
 	const char *glslVersionStr = (const char *)glGetString(GL_SHADING_LANGUAGE_VERSION);
 	NATIVE_RENDERER_LOG("*GLSL version: %s\n", glslVersionStr);
 
+	{
+		const char *safeReason = NativeRenderer_GLCompatSafeReason(vendor, versionStr);
+
+		s_glCompatSafeMode = (safeReason != NULL);
+		if (s_glCompatSafeMode)
+			NATIVE_RENDERER_LOG("[GL COMPAT] compatibility mode ON (%s): PSX semi-transparency uses the two-pass path\n", safeReason);
+		NativeRenderer_GLInitLockCreate();
+	}
+
 	/* GLAD in this project was generated for GL 3.1, while current desktop
 	 * drivers expose the 3.3 dual-source blend entry point. Load just this one
 	 * optional function through SDL and keep the old two-pass path as fallback. */
@@ -502,7 +607,7 @@ internal int NativeRenderer_InitialiseGLExt(void)
 			core33 = (major > 3) || ((major == 3) && (minor >= 3));
 		}
 
-		if (hasExtension || core33)
+		if ((hasExtension || core33) && !s_glCompatSafeMode)
 		{
 			s_glBindFragDataLocationIndexed =
 				(CTRPFNGLBINDFRAGDATALOCATIONINDEXEDPROC)SDL_GL_GetProcAddress("glBindFragDataLocationIndexed");
@@ -3021,6 +3126,8 @@ void NativeRenderer_SwapWindow(void)
 	NativePerf_BeginScope(NATIVE_PERF_BUCKET_SWAP_WINDOW);
 	SDL_GL_SwapWindow(g_window);
 	NativePerf_EndScope(NATIVE_PERF_BUCKET_SWAP_WINDOW);
+	/* First frame presented: shaders and GL setup survived (see NativeRenderer_GLCompatSafeReason). */
+	NativeRenderer_GLInitLockRelease();
 
 	endCounter = SDL_GetPerformanceCounter();
 	if ((frequency != 0) && (endCounter >= beginCounter))

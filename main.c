@@ -281,6 +281,8 @@ int main(int argc, char *argv[])
 		else if (strncmp(argv[argIndex], "--test-exit-after-frames=", 25) == 0)
 			g_nativeTestExitFrames = atoi(argv[argIndex] + 25);
 #endif
+		else if (strcmp(argv[argIndex], "--gl-safe") == 0)
+			g_nativeGLSafeArg = 1;
 		else if (strcmp(argv[argIndex], "--stress-autostart") == 0)
 			g_nativeStressAutostart = 1;
 	}
