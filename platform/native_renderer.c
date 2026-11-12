@@ -423,6 +423,34 @@ internal int NativeRenderer_InitialiseGLContext(char *windowName, int fullscreen
 	{
 		windowFlags |= SDL_WINDOW_FULLSCREEN;
 	}
+	else if (!perfBackground)
+	{
+		/* A saved window larger than this screen (for example 1920x1009 on a 1366x768 netbook) put the title bar
+		 * off-screen. Fit it inside the usable area (taskbar excluded), keeping its proportion. */
+		SDL_Rect usable;
+		const SDL_DisplayID display = SDL_GetPrimaryDisplay();
+
+		if ((display != 0) && SDL_GetDisplayUsableBounds(display, &usable))
+		{
+			const int maxW = usable.w - 16;
+			const int maxH = usable.h - 48;
+
+			if ((maxW >= 320) && (maxH >= 240) && (g_windowWidth > 0) && (g_windowHeight > 0) &&
+			    ((g_windowWidth > maxW) || (g_windowHeight > maxH)))
+			{
+				const double scaleW = (double)maxW / (double)g_windowWidth;
+				const double scaleH = (double)maxH / (double)g_windowHeight;
+				const double scale = (scaleW < scaleH) ? scaleW : scaleH;
+				const int oldW = g_windowWidth;
+				const int oldH = g_windowHeight;
+
+				g_windowWidth = (int)((double)g_windowWidth * scale);
+				g_windowHeight = (int)((double)g_windowHeight * scale);
+				Platform_Log("[CTR Renderer] window %dx%d does not fit the screen (%dx%d usable): using %dx%d\n",
+				             oldW, oldH, usable.w, usable.h, g_windowWidth, g_windowHeight);
+			}
+		}
+	}
 
 	g_window = SDL_CreateWindow(windowName, g_windowWidth, g_windowHeight, windowFlags);
 

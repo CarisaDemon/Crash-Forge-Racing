@@ -8,6 +8,7 @@
 
 #if defined(_WIN32)
 #include <io.h>
+#include <direct.h>
 #else
 #include <unistd.h>
 #endif
@@ -122,6 +123,67 @@
 
 #ifndef CTR_NATIVE_BUILD_ID
 #define CTR_NATIVE_BUILD_ID "unknown"
+#endif
+
+#if defined(_WIN32)
+/* SDL_GetBasePath() is UTF-8, while chdir()/fopen() use the ANSI code page: a game folder with accents or enie
+ * (for example C:\Users\Jose with an accent\Juegos) could not be entered and the game did not start. Prefer the
+ * 8.3 short name (pure ASCII: valid for fopen and for SDL's UTF-8 APIs), else enter it with the wide API and use ".". */
+static const char *NativeWin_UsableBasePath(const char *utf8)
+{
+	static char converted[MAX_PATH * 4];
+	wchar_t wide[MAX_PATH * 2];
+	wchar_t shortWide[MAX_PATH * 2];
+	const unsigned char *c;
+	DWORD shortLen;
+	int ascii = 1;
+
+	if (utf8 == NULL)
+		return NULL;
+	for (c = (const unsigned char *)utf8; *c != 0; c++)
+	{
+		if (*c >= 0x80)
+		{
+			ascii = 0;
+			break;
+		}
+	}
+	if (ascii || (GetACP() == CP_UTF8))
+		return utf8;
+	if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, wide, (int)(sizeof(wide) / sizeof(wide[0]))) == 0)
+		return utf8;
+
+	shortLen = GetShortPathNameW(wide, shortWide, (DWORD)(sizeof(shortWide) / sizeof(shortWide[0])));
+	if ((shortLen > 0) && (shortLen < (DWORD)(sizeof(shortWide) / sizeof(shortWide[0]))))
+	{
+		int shortAscii = 1;
+		for (DWORD i = 0; i < shortLen; i++)
+		{
+			if (shortWide[i] >= 0x80)
+			{
+				shortAscii = 0;
+				break;
+			}
+		}
+		if (shortAscii &&
+		    (WideCharToMultiByte(CP_ACP, 0, shortWide, -1, converted, (int)sizeof(converted), NULL, NULL) > 0))
+		{
+			printf("[CTR Native] base path has non-ASCII characters; using short name %s\n", converted);
+			return converted;
+		}
+	}
+
+	/* No ASCII short name (8.3 names are often disabled on non-system drives): enter the folder with the wide API
+	 * and use it as a relative base. Asset sub-paths are ASCII, so fopen and SDL both keep working. */
+	if (_wchdir(wide) == 0)
+	{
+		printf("[CTR Native] base path has non-ASCII characters and no short name; using the current directory\n");
+		return ".";
+	}
+
+	printf("[CTR Native] WARNING: cannot enter the game folder; move the game to a folder without special characters\n");
+	return utf8;
+}
 #endif
 
 static int NativeConsole_ShouldPauseOnError(void)
@@ -314,6 +376,9 @@ int main(int argc, char *argv[])
 	fflush(stdout);
 
 	const char *sdlBasePath = SDL_GetBasePath();
+#if defined(_WIN32)
+	sdlBasePath = NativeWin_UsableBasePath(sdlBasePath);
+#endif
 	printf("[CTR Native] SDL base path: %s\n", sdlBasePath ? sdlBasePath : "(null)");
 	fflush(stdout);
 
