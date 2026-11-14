@@ -489,6 +489,17 @@ internal int NativeRenderer_InitialiseGLExt(void)
 
 		s_dualSourceBlendSupported =
 			(s_glBindFragDataLocationIndexed != NULL) && (maxDualSourceBuffers > 0);
+		/* Opt-in fallback for older Intel OpenGL drivers that advertise
+		 * dual-source blending but crash while linking the shader.
+		 * Leave the normal fast path unchanged unless explicitly enabled. */
+		{
+			const char *compatMode = getenv("CFR_INTEL_GL_COMPAT");
+			if (compatMode != NULL && compatMode[0] == '1' && compatMode[1] == '\0')
+			{
+				s_dualSourceBlendSupported = 0;
+				NATIVE_RENDERER_LOG("*Intel OpenGL compatibility mode: forcing PSX two-pass blend fallback\n");
+			}
+		}
 		NATIVE_RENDERER_LOG("*PSX single-pass textured semi-transparency: %s (dual-source buffers=%d)\n",
 		                    s_dualSourceBlendSupported ? "ON" : "fallback two-pass",
 		                    (int)maxDualSourceBuffers);
