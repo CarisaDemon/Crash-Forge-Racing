@@ -6,9 +6,10 @@ static struct MenuRow s_titleMenuRowsWithOptions[10];
 
 static void MM_SetupTitleOptionsRow(struct RectMenu *mainMenu)
 {
-	int hasScrapbook = CHECK_ADV_BIT(sdata->gameProgress.unlocks, GAME_UNLOCK_BIT_SCRAPBOOK);
-	int count = hasScrapbook ? 7 : 6;
-	const struct MenuRow *original = hasScrapbook ? D230.rowsMainMenuWithScrapbook : D230.rowsMainMenuBasic;
+	// Crash Forge: the Scrapbook was removed from the PC build, so the title
+	// menu always uses the basic rows even when the save has it unlocked.
+	int count = 6;
+	const struct MenuRow *original = D230.rowsMainMenuBasic;
 
 	memcpy(s_titleMenuRowsWithOptions, original, (size_t)count * sizeof(struct MenuRow));
 	s_titleMenuRowsWithOptions[count - 1].rowOnPressDown = count;
@@ -576,7 +577,8 @@ void MM_MenuProc_Main(struct RectMenu *mainMenu)
 		return;
 	}
 
-	// Scrapbook
+#ifndef CTR_NATIVE
+	// Scrapbook (removed from the native PC build)
 	if (choose == LNG_SCRAPBOOK)
 	{
 		// Set next stage to Scrapbook
@@ -587,6 +589,7 @@ void MM_MenuProc_Main(struct RectMenu *mainMenu)
 
 		return;
 	}
+#endif
 }
 
 // NOTE(aalhendi): ASM-verified against NTSC-U 926 overlay 230 0x800ad448-0x800ad560.
