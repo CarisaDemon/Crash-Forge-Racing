@@ -59,8 +59,14 @@ void MM_Cheat_UnlockTropy(void)
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x800acbbc-0x800acbf4.
 void MM_Cheat_UnlockScrapbook(void)
 {
+#ifdef CTR_NATIVE
+	// Crash Forge: the Scrapbook was removed from the PC build, so this cheat
+	// does nothing (no unlock, no success jingle).
+	return;
+#else
 	UNLOCK_ADV_BIT(sdata->gameProgress.unlocks, GAME_UNLOCK_BIT_SCRAPBOOK);
 	OtherFX_Play(MM_CHEAT_SUCCESS_SFX, 1);
+#endif
 }
 
 // NOTE(aalhendi): ASM-verified NTSC-U 926 0x800acbf4-0x800acc2c.

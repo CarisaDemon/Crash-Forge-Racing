@@ -371,7 +371,14 @@ void CS_Credits_End(void)
 #endif
 
 	// go to gemstone valley
+#if defined(CTR_NATIVE)
+	// Crash Forge: the Scrapbook was removed from the PC build. Finishing the
+	// credits with every relic sends the player back to Gem Stone Valley, the
+	// same place the Scrapbook used to return them in Adventure mode.
+	if (1)
+#else
 	if (creditsBSS.boolAllBlue == 0)
+#endif
 	{
 		levID = GEM_STONE_VALLEY;
 
