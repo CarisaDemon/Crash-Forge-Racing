@@ -26,6 +26,10 @@ void MainRaceTrack_RequestLoad(s16 levelID)
 	}
 	RaceFlag_ResetTextAnim();
 
+#if defined(CTR_NATIVE)
+	levelID = (s16)NativeRandomizer_OnLoadRequest(levelID);
+#endif
+
 	sdata->Loading.stage = LOAD_REQUESTED;
 	sdata->Loading.Lev_ID_To_Load = levelID;
 	return;

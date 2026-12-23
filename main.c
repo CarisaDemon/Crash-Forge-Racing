@@ -160,6 +160,7 @@ int main(int argc, char *argv[])
 {
 #if defined(CTR_NATIVE)
 	NativeSession_ConfigureFromArgs(argc, argv);
+	NativeRandomizer_ConfigureFromArgs(argc, argv);
 #endif
 
 	for (int argIndex = 1; argIndex < argc; argIndex++)
