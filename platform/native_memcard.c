@@ -62,6 +62,12 @@ internal struct NativeMemcardDeviceName NativeMemcard_ParseDeviceName(const char
 
 internal const char *NativeMemcard_ActiveRoot(void)
 {
+	/* Randomizer progress never touches the normal memory cards. */
+	if (NativeRandomizer_IsEnabled())
+	{
+		return "memcards_randomizer";
+	}
+
 	if (s_memcardRoot[0] == '\0')
 	{
 		return NATIVE_MEMCARD_DEFAULT_ROOT;

@@ -118,6 +118,7 @@
 #include "NativeChat.c"
 #include "NativeHangout.c"
 #include "VehiclePartRegistry.c"
+#include <NativeRandomizer.h>
 #include "RacerLoadout.c"
 #include "NativeRacerVisual.c"
 #include "VanillaRacerSeparation.c"
@@ -344,3 +345,4 @@
 #include "233/D233.c"
 
 #endif
+#include "NativeRandomizer.c"
